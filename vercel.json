@@ -3,7 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "portfolio/agent-showcases": false,
-      "main": true
+      "main": false
     }
   }
 }
