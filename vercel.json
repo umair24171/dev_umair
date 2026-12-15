@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "portfolio/agent-showcases": false,
-      "main": false
+      "main": false,
+      "editorial/store-guides-20261216": false
     }
   }
 }

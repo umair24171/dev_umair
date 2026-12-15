@@ -152,7 +152,7 @@
         "purpose": "implementation"
       }
     ],
-    "metaDescription": "Define a support assistant\u2019s source coverage, cite approved answers and hand unsupported questions to a person instead of inventing a policy."
+    "metaDescription": "Define a support assistant’s source coverage, cite approved answers and hand unsupported questions to a person instead of inventing a policy."
   },
   {
     "id": "inquiry-approval-reset",
@@ -292,7 +292,7 @@
         "purpose": "implementation"
       }
     ],
-    "metaDescription": "Trace a video pipeline\u2019s dry-run boundary. Identify generation calls, notifications and provider costs that remain when uploading is skipped."
+    "metaDescription": "Trace a video pipeline’s dry-run boundary. Identify generation calls, notifications and provider costs that remain when uploading is skipped."
   },
   {
     "id": "youtube-upload-auth",
@@ -464,5 +464,210 @@
       }
     ],
     "metaDescription": "Keep unpublished AI drafts out of Next.js article pages, APIs and sitemaps. Follow the reviewed-content gate and verify every public entry point."
+  },
+  {
+    "id": "find-duplicate-invoices-in-excel",
+    "intentKey": "duplicate-invoices-excel",
+    "title": "How to find duplicate invoices in Excel without deleting rows",
+    "keyword": "find duplicate invoices in Excel",
+    "secondaryKeywords": [
+      "duplicate invoice number by supplier",
+      "COUNTIFS invoice check"
+    ],
+    "cluster": "Invoices",
+    "service": "workflow-automation",
+    "project": "document-processing",
+    "problem": "Compare supplier and invoice number together. Test the formula on eight sample invoices and see why one repeated number belongs to a different supplier.",
+    "buyer": "Invoice reviewer",
+    "format": "implementation-guide",
+    "signal": {
+      "type": "editorial-hypothesis",
+      "url": null,
+      "explanation": "Evidence-backed editorial hypothesis; validate demand using actual search data."
+    },
+    "sources": [
+      {
+        "id": "product",
+        "url": "https://www.buildzn.com/products/invoice-batch-checker",
+        "purpose": "implementation"
+      },
+      {
+        "id": "sample-invoices",
+        "url": "https://www.buildzn.com/products/sample-invoices.csv",
+        "purpose": "implementation"
+      },
+      {
+        "id": "reference-2",
+        "url": "https://docs.oracle.com/cd/A60725_05/html/comnls/us/ap/duplinv.htm",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-3",
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-4",
+        "url": "https://support.microsoft.com/en-us/excel/functions/countifs-function",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-5",
+        "url": "https://support.microsoft.com/en-us/excel/get-started/filter-for-unique-values-or-remove-duplicate-values",
+        "purpose": "primary-documentation"
+      }
+    ],
+    "metaDescription": "Compare supplier and invoice number together. Test the formula on eight sample invoices and see why one repeated number belongs to a different supplier.",
+    "product": "/products/invoice-batch-checker"
+  },
+  {
+    "id": "invoice-total-does-not-match-csv",
+    "intentKey": "invoice-total-csv-discrepancy",
+    "title": "Why doesn’t the invoice total match the CSV?",
+    "keyword": "invoice total does not match CSV",
+    "secondaryKeywords": [
+      "subtotal plus tax mismatch",
+      "invoice exception report"
+    ],
+    "cluster": "Invoices",
+    "service": "workflow-automation",
+    "project": "document-processing",
+    "problem": "Follow a 2.00 difference from a CSV row back to the source invoice. Learn how to separate a missing charge from a parsing error or an unreadable tax field.",
+    "buyer": "Invoice reviewer",
+    "format": "implementation-guide",
+    "signal": {
+      "type": "editorial-hypothesis",
+      "url": null,
+      "explanation": "Evidence-backed editorial hypothesis; validate demand using actual search data."
+    },
+    "sources": [
+      {
+        "id": "product",
+        "url": "https://www.buildzn.com/products/invoice-batch-checker",
+        "purpose": "implementation"
+      },
+      {
+        "id": "sample-invoices",
+        "url": "https://www.buildzn.com/products/sample-invoices.csv",
+        "purpose": "implementation"
+      },
+      {
+        "id": "reference-2",
+        "url": "https://www.rfc-editor.org/rfc/rfc4180#section-2",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-3",
+        "url": "https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounts-payable-invoice-matching",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "sample-flagged-report",
+        "url": "https://www.buildzn.com/products/sample-flagged-report.csv",
+        "purpose": "implementation"
+      }
+    ],
+    "metaDescription": "Follow a 2.00 difference from a CSV row back to the source invoice. Learn how to separate a missing charge from a parsing error or an unreadable tax field.",
+    "product": "/products/invoice-batch-checker"
+  },
+  {
+    "id": "check-csv-before-hubspot-import",
+    "intentKey": "hubspot-csv-pre-import",
+    "title": "How to check a CSV for existing HubSpot contacts before import",
+    "keyword": "check contacts before HubSpot import",
+    "secondaryKeywords": [
+      "compare CSV with HubSpot contacts",
+      "HubSpot duplicate email import"
+    ],
+    "cluster": "CRM",
+    "service": "api-integrations",
+    "project": "buildzn-web-platform",
+    "problem": "Compare an incoming list with a fresh contact export, set aside possible updates and see which records still need a person to check them.",
+    "buyer": "CRM import owner",
+    "format": "implementation-guide",
+    "signal": {
+      "type": "editorial-hypothesis",
+      "url": null,
+      "explanation": "Evidence-backed editorial hypothesis; validate demand using actual search data."
+    },
+    "sources": [
+      {
+        "id": "product",
+        "url": "https://www.buildzn.com/products/crm-import-preflight",
+        "purpose": "implementation"
+      },
+      {
+        "id": "reference-1",
+        "url": "https://knowledge.hubspot.com/records/deduplication-of-records",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-2",
+        "url": "https://knowledge.hubspot.com/import-and-export/troubleshoot-import-errors",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "existing-contacts",
+        "url": "https://www.buildzn.com/products/existing-contacts.csv",
+        "purpose": "implementation"
+      },
+      {
+        "id": "incoming-contacts",
+        "url": "https://www.buildzn.com/products/incoming-contacts.csv",
+        "purpose": "implementation"
+      }
+    ],
+    "metaDescription": "Compare an incoming list with a fresh contact export, set aside possible updates and see which records still need a person to check them.",
+    "product": "/products/crm-import-preflight"
+  },
+  {
+    "id": "crm-record-id-email-conflict",
+    "intentKey": "contact-id-email-conflict",
+    "title": "What if a CRM record ID and email point to different people?",
+    "keyword": "CRM record ID email conflict",
+    "secondaryKeywords": [
+      "HubSpot wrong contact ID",
+      "CSV update contacts safely"
+    ],
+    "cluster": "CRM",
+    "service": "api-integrations",
+    "project": "buildzn-web-platform",
+    "problem": "Follow a conflicting contact through two CSV files. Learn when to correct an ID, when to verify an email change and when to leave the row out.",
+    "buyer": "CRM import owner",
+    "format": "implementation-guide",
+    "signal": {
+      "type": "editorial-hypothesis",
+      "url": null,
+      "explanation": "Evidence-backed editorial hypothesis; validate demand using actual search data."
+    },
+    "sources": [
+      {
+        "id": "product",
+        "url": "https://www.buildzn.com/products/crm-import-preflight",
+        "purpose": "implementation"
+      },
+      {
+        "id": "incoming-contacts",
+        "url": "https://www.buildzn.com/products/incoming-contacts.csv",
+        "purpose": "implementation"
+      },
+      {
+        "id": "existing-contacts",
+        "url": "https://www.buildzn.com/products/existing-contacts.csv",
+        "purpose": "implementation"
+      },
+      {
+        "id": "reference-3",
+        "url": "https://knowledge.hubspot.com/import-and-export/understand-the-import-tool",
+        "purpose": "primary-documentation"
+      },
+      {
+        "id": "reference-4",
+        "url": "https://knowledge.hubspot.com/records/deduplication-of-records",
+        "purpose": "primary-documentation"
+      }
+    ],
+    "metaDescription": "Follow a conflicting contact through two CSV files. Learn when to correct an ID, when to verify an email change and when to leave the row out.",
+    "product": "/products/crm-import-preflight"
   }
 ]

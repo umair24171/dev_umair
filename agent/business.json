@@ -38,7 +38,13 @@
     "help.formspree.io",
     "docs.stripe.com",
     "nodejs.org",
-    "developer.mozilla.org"
+    "developer.mozilla.org",
+    "www.buildzn.com",
+    "docs.oracle.com",
+    "support.microsoft.com",
+    "www.rfc-editor.org",
+    "learn.microsoft.com",
+    "knowledge.hubspot.com"
   ],
   "metricsPolicy": "Observed questions do not establish search volume. Search Console impressions are site-specific, not market-wide volume. No ranking or lead predictions."
 }
