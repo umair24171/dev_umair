@@ -4,8 +4,8 @@ excerpt: "Follow a 2.00 difference from a CSV row back to the source invoice. Le
 date: "2026-12-15"
 intentKey: "invoice-total-csv-discrepancy"
 keywords: ["invoice total does not match CSV", "subtotal plus tax mismatch", "invoice exception report"]
-status: draft
-reviewed: false
+status: published
+reviewed: true
 tags: ["Documents", "Invoices", "Operations"]
 ---
 

@@ -4,8 +4,8 @@ excerpt: "Compare supplier and invoice number together. Test the formula on eigh
 date: "2026-12-15"
 intentKey: "duplicate-invoices-excel"
 keywords: ["find duplicate invoices in Excel", "duplicate invoice number by supplier", "COUNTIFS invoice check"]
-status: draft
-reviewed: false
+status: published
+reviewed: true
 tags: ["Documents", "Invoices", "Automation"]
 ---
 

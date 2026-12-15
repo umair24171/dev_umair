@@ -12,7 +12,12 @@ test('quarantined articles and redirected duplicates are not public', () => {
   }
   assert.ok(!slugs.includes('flutter-vs-react-native-ai-app-2026-pick-the-right-stack'));
   assert.ok(slugs.includes('ai-workflow-scope-human-review'));
-  assert.equal(slugs.length, 6);
+  assert.deepEqual(slugs.sort(), [
+    'agent-kill-boundary', 'ai-blog-writer-duplicate-topics', 'ai-workflow-scope-human-review',
+    'automation-operating-costs', 'automation-validation-before-export', 'check-csv-before-hubspot-import',
+    'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'invoice-total-does-not-match-csv',
+    'n8n-webhook-not-working',
+  ]);
 });
 test('drafts, invalid dates and traversal paths cannot be served', () => {
   const file = 'content/posts/editorial-test-fixture.md';

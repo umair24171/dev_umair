@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:3100';
 const routes = ['/', '/about', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/services', '/services/workflow-automation', '/services/ai-agents', '/services/api-integrations', '/services/automation-repair', '/privacy', '/pricing', '/contact', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/blog', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/n8n-webhook-not-working', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', ...['nexusos-agent-operations','content-production-pipeline','video-production-pipeline','seo-content-agent','buildzn-web-platform'].map(s=>`/work/${s}`)];
+const storefront = [
+  '/products', '/products/crm-import-preflight', '/products/invoice-batch-checker',
+  '/blog/check-csv-before-hubspot-import', '/blog/crm-record-id-email-conflict',
+  '/blog/find-duplicate-invoices-in-excel', '/blog/invoice-total-does-not-match-csv',
+];
+routes.push(...storefront);
 for (const route of routes) {
   const r = await fetch(base + route); const html = await r.text();
   assert.equal(r.status,200,route); assert.equal((html.match(/<h1\b/g)||[]).length,1,`Single H1: ${route}`);
@@ -16,6 +22,7 @@ for (const [source,destination] of [['/flutter-app-cost','/pricing'],['/work/mus
   const r=await fetch(base+source,{redirect:'manual'}); assert.equal(r.status,308,source); assert.ok(r.headers.get('location').endsWith(destination),source);
 }
 const sitemap=await (await fetch(`${base}/sitemap.xml`)).text();
+for (const route of storefront) assert.ok(sitemap.includes(`<loc>https://www.buildzn.com${route}</loc>`), route);
 assert.ok(sitemap.includes('/work/document-processing')); assert.ok(sitemap.includes('/services/api-integrations')); assert.ok(!/flutter|myaipal|muslifie|firebase-performance/.test(sitemap));
 const api=await (await fetch(`${base}/api/posts`)).json(); assert.equal(api.length,3); assert.ok(!/flutter|mobile/.test(JSON.stringify(api)));
 const search=await (await fetch(`${base}/blog?q=not-an-existing-article-unique-test`)).text(); assert.ok(search.includes('No matching articles'));

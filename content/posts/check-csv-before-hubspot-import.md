@@ -4,8 +4,8 @@ excerpt: "Compare an incoming list with a fresh contact export, set aside possib
 date: "2026-12-15"
 intentKey: "hubspot-csv-pre-import"
 keywords: ["check contacts before HubSpot import", "compare CSV with HubSpot contacts", "HubSpot duplicate email import"]
-status: draft
-reviewed: false
+status: published
+reviewed: true
 tags: ["CRM", "Contacts", "Integrations"]
 ---
 

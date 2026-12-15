@@ -4,8 +4,8 @@ excerpt: "Follow a conflicting contact through two CSV files. Learn when to corr
 date: "2026-12-15"
 intentKey: "contact-id-email-conflict"
 keywords: ["CRM record ID email conflict", "HubSpot wrong contact ID", "CSV update contacts safely"]
-status: draft
-reviewed: false
+status: published
+reviewed: true
 tags: ["CRM", "Contacts", "Data quality"]
 ---
 
