@@ -1,8 +1,8 @@
 'use client';
 import { GoogleAnalytics, sendGAEvent } from '@next/third-parties/google';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { analyticsParameters } from '@/lib/analytics';
+import { analyticsParameters, commerceParameters, isCommerceEvent, sendPurchaseOnce, type CommerceEvent } from '@/lib/analytics';
 const key = 'buildzn-analytics-consent';
 let memoryChoice = 'pending';
 function getConsent() {
@@ -14,18 +14,46 @@ function subscribe(callback: () => void) {
   return () => { window.removeEventListener('buildzn-consent-changed', callback); window.removeEventListener('storage', callback); };
 }
 export function track(event: string, parameters: Record<string, string> = {}) {
-  if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/ops') && getConsent() === 'accepted')
+  if (typeof window !== 'undefined' && !isCommerceEvent(event) && !window.location.pathname.startsWith('/ops') && getConsent() === 'accepted')
     sendGAEvent('event', event, analyticsParameters(window.location.pathname, parameters));
 }
+
+const pendingCommerce: Array<() => void> = [];
+export function trackCommerce(event: CommerceEvent, slug: string, transactionId?: string) {
+  if (typeof window === 'undefined' || getConsent() !== 'accepted') return;
+  const pathname = window.location.pathname;
+  const payload = commerceParameters(pathname, event, slug, transactionId);
+  if (!payload) return;
+  const emit = () => {
+    if (getConsent() !== 'accepted' || window.location.pathname !== pathname) return;
+    const send = () => sendGAEvent('event', event, payload);
+    if ('transaction_id' in payload) sendPurchaseOnce(payload.transaction_id, send);
+    else send();
+  };
+  // A returning customer can receive payment confirmation before GA initializes.
+  if (window.dataLayer) emit();
+  else pendingCommerce.push(emit);
+}
+
 export default function Analytics() {
   const consent = useSyncExternalStore(subscribe, getConsent, () => 'server');
   const pathname = usePathname();
+  const lastView = useRef('');
   useEffect(() => {
-    if (consent !== 'accepted' || pathname.startsWith('/ops')) return;
+    if (consent !== 'accepted' || pathname.startsWith('/ops')) {
+      if (consent !== 'server') pendingCommerce.length = 0;
+      return;
+    }
+    if (window.dataLayer) pendingCommerce.splice(0).forEach(emit => emit());
+    if (lastView.current === pathname) return;
+    lastView.current = pathname;
     if (pathname.startsWith('/services/')) track('service_viewed');
     if (pathname.startsWith('/work/')) track('demonstration_viewed');
     if (pathname === '/pricing') track('pricing_view');
-    if (pathname.startsWith('/products/')) track('product_view');
+    if (pathname.startsWith('/products/')) {
+      track('product_view');
+      trackCommerce('view_item', pathname.slice('/products/'.length));
+    }
     if (pathname === '/security') track('security_view');
   }, [consent, pathname]);
   function choose(value: string) {

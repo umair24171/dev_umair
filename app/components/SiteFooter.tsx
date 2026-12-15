@@ -35,6 +35,8 @@ export default function SiteFooter() {
       <div className="foot-small">
         <span>© {new Date().getFullYear()} BuildZn</span>
         <Link href="/privacy">Privacy</Link>
+        <Link href="/product-terms">Product terms</Link>
+        <Link href="/refunds">Refunds</Link>
         <Link href="/security">Security</Link>
         <PrivacySettings />
       </div>

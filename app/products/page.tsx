@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { site } from '@/lib/site';
 import { products } from '@/lib/products';
+import { checkoutConfig } from '@/lib/store/checkout';
 import styles from './products.module.css';
 
 const title = 'Offline CSV tools for invoices and CRM imports';
@@ -41,7 +42,9 @@ export default function Products() {
     <section className={styles.buying}>
       <h2>What comes <em>with it?</em></h2>
       <div><p>Each ZIP includes the offline browser tool, sample CSV files and a guide. Buy once for internal use at one business. No account or subscription is required.</p>
-      <p>Choose a product, check its sample report and request a license. Umair will email payment instructions and send the ZIP after payment.</p>
+      {checkoutConfig() ? <p>Choose a tool and pay through Paddle. Once payment is confirmed, download the ZIP on the product page. Keep a backup of your copy.</p>
+        : <p>Choose a product, check its sample report and request a license. Umair will email payment instructions and send the ZIP after payment.</p>}
+      <p><Link className="text-link" href="/product-terms">License terms</Link> · <Link className="text-link" href="/refunds">Refunds</Link></p>
       <Link className="text-link" href="/contact?service=workflow-automation">Need a custom workflow? Talk to Umair ↗</Link></div>
     </section>
   </main>;

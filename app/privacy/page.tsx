@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 export default function Privacy() {
   return <StudioPage>
-    <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated October 26, 2026."/>
+    <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated December 15, 2026."/>
     <article className="st-reading st-longform">
       <h2>Who to contact</h2>
       <p>BuildZn is Umair Bilal’s independent AI agents and business automation studio. For privacy questions, correction or deletion requests, contact <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
@@ -23,6 +23,9 @@ export default function Privacy() {
       <p>Do not include passwords, API keys, sensitive personal data or confidential client records. The form checks a honeypot and limits repeated submissions using a hashed IP record.</p>
       <h2>Product requests and offline tools</h2>
       <p>When you request a product, I receive your name, email, chosen product and optional note through the same inquiry system. I use those details to discuss payment and delivery. Do not include card details or business records. The downloaded tools read files locally in your browser and do not transmit them to BuildZn.</p>
+      <h2>Online checkout and downloads</h2>
+      <p>When online checkout is available, Paddle handles your email, billing information and payment as the reseller. BuildZn can see order information to confirm payment, deliver the product and provide support. Your card details go to the payment provider. Read <a href="https://www.paddle.com/legal/privacy">Paddle’s privacy notice</a>.</p>
+      <p>Starting checkout sets a required, signed cookie for that product in this browser. It contains an order reference and expires after seven days. Clearing it removes your browser’s download access. Contact me with your receipt reference if you need help.</p>
       <h2>Retained records</h2>
       <p>GitHub retains encrypted historical versions until repository history is purged. Deletion must cover those versions as well as the current record. Formspree holds owner notification references, and older submissions may remain there or in email inboxes.</p>
       <p>No automatic time-based deletion period was found in the inspected inquiry storage code.</p>
@@ -30,7 +33,7 @@ export default function Privacy() {
       <h2>Demo inputs</h2>
       <p>The three browser workflows process text in the current page. They do not call model providers, save your input to a server or send it to connected business systems. Reloading clears the preview. Exported files remain where you save them. See <Link href="/evidence">what the site shows</Link>.</p>
       <h2>Optional analytics</h2>
-      <p>Google Analytics loads only after you allow analytics. It can process page views, device and browser information, and interactions with pages, demos and contact actions. Custom events do not contain form content, names, emails or phone numbers.</p>
+      <p>Google Analytics loads only after you allow analytics. It can process page views, device and browser information, and interactions with pages, demos and contact actions. With your permission, product events include the product name, price, checkout activity and a coded purchase reference. A local marker helps prevent duplicate sale counts. Custom events do not contain form content, names, emails or phone numbers.</p>
       <p>Your choice is saved in local browser storage. Declining analytics does not prevent browsing or sending an inquiry. Change your choice here: <PrivacySettings/>. Withdrawing permission after analytics has loaded reloads the website without loading it again. Previously stored provider cookies may remain until you clear them.</p>
       <p>Read <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s privacy policy</a>.</p>
       <h2>Hosting and external services</h2>

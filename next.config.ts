@@ -1,10 +1,10 @@
 import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: { '/api/ops/*': ['./agent/business.json', './agent/topics.json', './content/business/projects.json', './content/posts/**/*'] },
+  outputFileTracingIncludes: { '/api/store/*': ['./private-products/*.enc'], '/api/ops/*': ['./agent/business.json', './agent/topics.json', './content/business/projects.json', './content/posts/**/*'] },
   async headers() {
     return [{source:'/ops/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'private, no-store'}]},{source:'/api/ops/:path*',headers:[{key:'X-Robots-Tag',value:'noindex, nofollow'},{key:'Cache-Control',value:'private, no-store'}]},{ source: '/:path*', headers: [
       // Observation phase only. No reporting endpoint collects visitor data.
-      { key: 'Content-Security-Policy-Report-Only', value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" },
+      { key: 'Content-Security-Policy-Report-Only', value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.paddle.com; frame-src 'self' https://*.paddle.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.paddle.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" },
       { key: 'X-Content-Type-Options' , value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'X-Frame-Options', value: 'DENY' },

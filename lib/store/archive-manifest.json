@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "invoice-batch-checker",
+    "filename": "BuildZn-Invoice-Batch-Checker-1.0.zip",
+    "sha256": "1dac333b168b2d3067769a8d0ee62ecc0366614bf4f9785128f2f2b180182053"
+  },
+  {
+    "slug": "crm-import-preflight",
+    "filename": "BuildZn-CRM-Import-Preflight-1.0.zip",
+    "sha256": "17ec7a31cd95caba80747b7a949c98f7c23437b2e4eee5d7de88b0969e735abc"
+  }
+]

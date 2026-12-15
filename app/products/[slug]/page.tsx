@@ -6,6 +6,8 @@ import { products } from '@/lib/products';
 import { getPostBySlug } from '@/lib/posts';
 import { site } from '@/lib/site';
 import PageContext from '@/app/components/PageContext';
+import { checkoutConfig } from '@/lib/store/checkout';
+import Checkout from '../Checkout';
 import OrderRequest from '../OrderRequest';
 import SampleReport from '../SampleReport';
 import styles from '../products.module.css';
@@ -36,14 +38,15 @@ export default async function ProductPage(props: Props) {
   const { slug, name, price, summary, category, details, limit, articles, rows, columns, samples } = product;
   const url = site.url + '/products/' + slug;
   const picture = '/products/' + slug + '.webp';
+  const mode = checkoutConfig()?.mode;
   const schema = {
     '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
     name, description: summary, url, image: site.url + picture, category,
     brand: { '@type': 'Brand', name: 'BuildZn' },
     offers: {
       '@type': 'Offer', url: url + '#order', price, priceCurrency: 'USD',
-      seller: { '@id': site.url + '/#organization' },
-      description: 'One-time license for one business. Request payment instructions by email. Digital delivery after payment.',
+      seller: mode ? { '@type': 'Organization', name: 'Paddle', url: 'https://www.paddle.com' } : { '@id': site.url + '/#organization' },
+      description: mode ? 'One-time license for one business. Download the ZIP here after payment confirmation.' : 'One-time license for one business. Request payment instructions by email. Digital delivery after payment.',
     },
   };
   const guides = articles.map(getPostBySlug).filter(post => post !== null);
@@ -57,10 +60,10 @@ export default async function ProductPage(props: Props) {
         <h1>{name.slice(0, lastSpace)} <em>{name.slice(lastSpace + 1)}</em></h1>
         <p className={styles.lead}>{summary}</p>
         <div className={styles.actions}>
-          <a href="#order" className="btn">Request license · ${price}</a>
+          <a href="#order" className="btn">{mode ? 'Buy now' : 'Request license'} · ${price}</a>
           <a href="#sample-report" className="btn secondary">See sample report</a>
         </div>
-        <p className={styles.terms}>USD · Pay once for one business · Delivery by email</p>
+        <p className={styles.terms}>USD · Pay once for one business · {mode ? 'Download after payment' : 'Delivery by email'}</p>
       </div>
       <Image src={picture} alt="" width={1440} height={900} priority sizes="(max-width: 860px) 92vw, 42vw"/>
     </header>
@@ -81,7 +84,8 @@ export default async function ProductPage(props: Props) {
       <p>Unzip the folder and open the HTML file in a current desktop browser. The guide and sample data are included. Your files stay on your device.</p>
       <p>{slug === 'invoice-batch-checker' ? 'UTF-8 CSV or TSV, up to 5 MB and 10,000 invoices.' : 'Two UTF-8 comma-separated CSVs, up to 5 MiB and 10,000 records each.'} {limit}</p>
     </div>
-    <OrderRequest slug={slug} name={name} price={price} />
+    {mode ? <Checkout key={slug} mode={mode} slug={slug} name={name} price={price} />
+      : <OrderRequest slug={slug} name={name} price={price} />}
     {guides.length > 0 && <section className={styles.guides}><h2>Field <em>notes.</em></h2>
       {guides.map(post => <Link key={post.slug} href={'/blog/' + post.slug}>{post.title} <span aria-hidden="true">↗</span></Link>)}
     </section>}
