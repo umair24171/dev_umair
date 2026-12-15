@@ -1,7 +1,8 @@
 ---
-title: "How to find duplicate invoices in Excel without deleting rows"
-excerpt: "Compare supplier and invoice number together. Test the formula on eight sample invoices and see why one repeated number belongs to a different supplier."
+title: "How to find duplicate invoices in Excel with COUNTIFS"
+excerpt: "Flag repeated supplier and invoice number pairs without deleting rows. Try the Excel formula on eight invoices and check which three rows need attention."
 date: "2026-12-15"
+updated: "2026-12-16"
 intentKey: "duplicate-invoices-excel"
 keywords: ["find duplicate invoices in Excel", "duplicate invoice number by supplier", "COUNTIFS invoice check"]
 status: published
@@ -9,17 +10,17 @@ reviewed: true
 tags: ["Documents", "Invoices", "Automation"]
 ---
 
-To find possible duplicate invoices in Excel, count how often each **supplier and invoice number appear together**. Flag every row in a repeated pair, then check the original bills. An invoice number alone can send you looking at two unrelated suppliers. Deleting repeated rows can hide the evidence you need.
+Use **COUNTIFS** to count rows that share both a supplier and an invoice number. Flag every match when the count exceeds one. Keep the rows until you’ve compared the original bills. In this example, three invoices share a number, but only two need a closer look for duplication.
 
 ## Why does the supplier matter?
 
-In this [eight-invoice sample CSV](/products/sample-invoices.csv), three rows use some version of `JS-103`. If you highlight that number alone, Oak Books gets caught in a problem that belongs to Juniper Studio.
+Open the [eight-invoice sample CSV](/products/sample-invoices.csv). Juniper Studio and Oak Books both use `JS-103`. A search for the number alone pulls in an unrelated bill from Oak Books.
 
-| Data row | Supplier | Invoice ID | What to do |
+| CSV record | Excel row | Supplier | Invoice ID |
 | --- | --- | --- | --- |
-| 2 | Juniper Studio | JS-103 | Compare with row 3 |
-| 3 | juniper  studio | js-103 | Compare with row 2 |
-| 7 | Oak Books | JS-103 | Leave out of this pair |
+| 2 | 3 | Juniper Studio | JS-103 |
+| 3 | 4 | juniper  studio | js-103 |
+| 7 | 8 | Oak Books | JS-103 |
 
 The third row also contains extra spaces. You can see them in the raw CSV. [Oracle’s guidance on duplicate invoices](https://docs.oracle.com/cd/A60725_05/html/comnls/us/ap/duplinv.htm) describes how a change in letter case or supplier naming can let another copy slip through. Use a stable vendor ID when your source system provides one.
 
@@ -35,13 +36,17 @@ In the sample, column A holds the supplier and B holds the invoice ID. The heade
 | G2 | Invoice key | `=UPPER(TRIM(B2))` |
 | H2 | Decision | `=IF(OR(F2="",G2=""),"Missing key",IF(COUNTIFS($F$2:$F$9,F2,$G$2:$G$9,G2)>1,"Review",""))` |
 
-Filter H to **Review**. Both Juniper rows should appear. Filter to **Missing key** and you should see Harbor Print, which has no invoice ID. A blank result only means this particular duplicate check found no reason to stop. These formulas were checked against the sample in LibreOffice Calc.
+## How do you check the formula?
+
+Filter column H to **Review**. You should see Juniper Studio in worksheet rows 3 and 4. Oak Books in row 8 should stay blank. Switch the filter to **Missing key** and you’ll see Harbor Print in row 6. These results were checked in LibreOffice Calc using the sample CSV.
+
+If only one Juniper row appears, check the dollar signs in H2. The two ranges must stay fixed as you fill down. Only the criteria should move from F2 and G2 to F3 and G3 and so on.
 
 For a larger file, change both ending row numbers to the last worksheet row. The formula assumes ordinary spaces and simple alphanumeric references with hyphens. Excel’s [COUNTIFS criteria](https://support.microsoft.com/en-us/excel/functions/countifs-function) interpret question marks and asterisks as wildcards. If your IDs contain those characters, use a literal comparison or escape them first. Keep the original values alongside the comparison keys.
 
-## Should you remove the second invoice?
+## What are the limits of a duplicate check?
 
-Read both source documents first. Check the supplier account, invoice date, amount, revision history and payment record. One copy may be a correction. Two lines may also belong to the same bill if the export contains one row per item. Convert that kind of export to one record per invoice before running this check.
+A repeated pair is a reason to review both bills. Compare dates, amounts, revision notes and payment records before deciding which copy to keep. If the export lists individual items, several lines may belong to one invoice. Group the lines by bill before using this formula.
 
 Excel’s [Remove Duplicates command](https://support.microsoft.com/en-us/excel/get-started/filter-for-unique-values-or-remove-duplicate-values) keeps the first occurrence. File order tells you nothing about which version your team approved.
 
@@ -49,4 +54,4 @@ Excel’s [Remove Duplicates command](https://support.microsoft.com/en-us/excel/
 
 For a single list, the helper columns may be enough. When a team repeats the review, it can help to hand over one file with every exception and a note beside each decision.
 
-Running the fictional sample through [BuildZn Invoice Batch Checker](/products/invoice-batch-checker#sample-report) flagged five rows. Two belonged to the repeated pair. The others had a missing ID, invalid tax and [a total that was off by 2.00](/blog/invoice-total-does-not-match-csv). The tool runs locally and compares one batch at a time. A separate check against earlier payments is still necessary.
+[Invoice Batch Checker](/products/invoice-batch-checker) flagged **five** records in the [sample report](/products/invoice-batch-checker#sample-report). The spreadsheet catches the duplicate pair and the missing ID. The tool also flags an unreadable tax amount and [a total that’s off by 2.00](/blog/invoice-total-does-not-match-csv). Both checks cover only the current file. Check earlier payments separately.

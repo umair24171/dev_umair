@@ -1,7 +1,8 @@
 ---
 title: "How to check a CSV for existing HubSpot contacts before import"
-excerpt: "Compare an incoming list with a fresh contact export, set aside possible updates and see which records still need a person to check them."
+excerpt: "Compare emails and Record IDs against a HubSpot export. Try two sample CSVs to separate new contacts, possible updates and rows that need review."
 date: "2026-12-15"
+updated: "2026-12-16"
 intentKey: "hubspot-csv-pre-import"
 keywords: ["check contacts before HubSpot import", "compare CSV with HubSpot contacts", "HubSpot duplicate email import"]
 status: published
@@ -9,11 +10,11 @@ reviewed: true
 tags: ["CRM", "Contacts", "Integrations"]
 ---
 
-To check which contacts already exist in HubSpot, export your current contacts with their email addresses and Record IDs. Compare the incoming emails with that export, then check any supplied IDs independently. Separate new candidates, existing matches and ambiguous rows before choosing which fields to import.
+Before importing contacts into HubSpot, compare each incoming email with a fresh export from the destination account. Look up any Record ID separately. **Set aside rows where the two lookups disagree.** Then decide which contacts you want to create and which existing fields you’re willing to update.
 
 ## Will HubSpot update an existing contact?
 
-It can. In an import that permits updates, a matching email can cause mapped properties on an existing contact to change. That matters if a trade show list contains last year’s job titles, a temporary phone number or an owner field from another system.
+Yes, if the import allows updates. Suppose Maya has a new job title in HubSpot. An older trade show list still has her previous title. Even with the right email address, mapping the old title could undo a change your team already made. Leave that column unmapped if you only want to update phone numbers.
 
 [HubSpot’s deduplication guide](https://knowledge.hubspot.com/records/deduplication-of-records) explains the role of email and Record ID. Its [import error guide](https://knowledge.hubspot.com/import-and-export/troubleshoot-import-errors) also covers what happens when a create-only import encounters an identifier that already exists. Decide whether the job allows updates before preparing the file.
 
@@ -25,9 +26,11 @@ It can. In an import that permits updates, a matching email can cause mapped pro
 4. **Check the ID when present.** It must come from the same CRM account and identify the same contact as the email. Hold [disagreements between ID and email](/blog/crm-record-id-email-conflict) for review.
 5. **Choose only the fields you intend to change.** Keep the original export for comparison. Test a small batch first and inspect the resulting contacts and any import errors.
 
-## What does a real comparison report look like?
+## How can you verify the comparison with two CSVs?
 
-You can repeat this test with two fictional files, the [existing CRM export](/products/existing-contacts.csv) and the [incoming contacts](/products/incoming-contacts.csv). The first has three records. The second has eight. The numbers below come from running those files through BuildZn’s offline checker with email and Record ID mapped on both sides.
+The sample IDs are fictional. Use these files only for offline comparison. For a HubSpot update, use the Record IDs from a fresh export of the destination account.
+
+Download the [existing export](/products/existing-contacts.csv) and [incoming contacts](/products/incoming-contacts.csv). Both use fictional records. The export has three contacts and the incoming file has eight. Count the first contact under the header as row 1. Here’s what [CRM Import Preflight](/products/crm-import-preflight) found with email and Record ID mapped in both files.
 
 | Result | Incoming rows | Decision |
 | --- | --- | --- |
@@ -37,10 +40,12 @@ You can repeat this test with two fictional files, the [existing CRM export](/pr
 | Missing or invalid email | 5 and 6 | Obtain a usable address from the source |
 | Conflicting identifiers | 7 | Verify Luis’s Record ID |
 
-Only **one of eight** rows is a new candidate. Two rows match, and five need investigation. These counts describe the example files. They say nothing about the quality of a typical contact list.
+The totals should add up to eight. There’s **one new candidate, two matches and five rows to review**. If you get three new candidates, check whether you counted Imani twice. Her email is absent from the export but appears twice in the incoming list.
 
-## What can a CSV comparison miss?
+## What are the limits of an exported contact list?
 
 An export that contains only primary email addresses can miss a contact’s secondary address. A contact created after the export will also be absent. Finally, two people can share a team mailbox. Even an exact email match needs context before you replace a name or title.
 
-For occasional imports, you can do these checks in a spreadsheet using separate count and lookup columns. For repeat work, [CRM Import Preflight](/products/crm-import-preflight#sample-report) creates a new-candidate file, a review queue and a full comparison report in your browser. It never connects to HubSpot. You keep control of the actual import.
+For a one-off import, separate spreadsheet columns for email counts and ID lookups may be enough. The [offline comparison report](/products/crm-import-preflight#sample-report) lets you export the new candidates, review queue and full results separately. It never connects to HubSpot.
+
+After a small test import, compare the contacts HubSpot created or updated with the rows you selected. Open a matched contact and check both a field you meant to change and one you meant to leave alone. Resolve any unexpected changes before importing the rest.
