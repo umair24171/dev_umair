@@ -1,0 +1,9 @@
+Supplier,Invoice ID,Subtotal,Tax,Total
+"Acorn Paper, Ltd",AP-1001,120.00,12.00,132.00
+Juniper Studio,JS-103,250.00,25.00,275.00
+ juniper  studio ,js-103,250.00,25.00,275.00
+Birch Logistics,BL-19,80.00,8.00,90.00
+Harbor Print,,100.00,10.00,110.00
+Cedar Labs,CL-42,100.00,TBD,100.00
+Oak Books,JS-103,0.10,0.20,0.30
+Tide Supplies,TS-008,840.00,0.00,840.00

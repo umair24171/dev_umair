@@ -19,6 +19,8 @@ export default function Pricing() {
     </div>
     <FirstEngagement/>
     <article className="st-reading st-longform">
+      <h2>Need a ready-made tool?</h2>
+      <p>For recurring CSV checks, <Link href="/products">browse the offline tools</Link>. Each has a one-time price and a sample report you can inspect before ordering.</p>
       <h2>Start with discovery</h2><p>Share one workflow, its current steps, representative inputs, connected tools and the person responsible for exceptions. If an investigation is needed, its deliverables and fee are agreed before it begins. Discovery can lead to a build, a repair or a recommendation to keep the task manual.</p>
       <h2>What determines the build scope</h2><ul>
         <li>The number of systems and the API access available on your plans.</li>

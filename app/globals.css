@@ -190,15 +190,17 @@ html:has(dialog[open]) { overflow:hidden }
   .workflow-grid { gap:13px }
   .hero-copy { width:55% }
 }
-@media (max-width:580px) {
-  :root { --block:58px; --nav-height:67px }
-  .wrap,.shell { width:calc(100% - 38px) }
+@media (max-width:760px) {
   .mast-in { display:flex; gap:12px }
   .wordmark { font-size:24px; gap:6px }
   .head-contact { margin-left:auto; padding:8px 16px; min-height:38px; font-size:14px }
   .mast .desktop-nav { display:none }
   .menu { width:32px; height:42px; display:grid; align-content:center; justify-items:center; gap:5px }
   .menu span { display:block; width:21px; height:1.8px; background:var(--ink); border-radius:2px; transition:transform .2s }
+}
+@media (max-width:580px) {
+  :root { --block:58px; --nav-height:67px }
+  .wrap,.shell { width:calc(100% - 38px) }
   .sky-in { min-height:clamp(660px,174vw,820px); align-items:flex-start; justify-content:center; padding:clamp(100px,25vw,135px) 0 0; text-align:center }
   .sky:after { background:linear-gradient(180deg,#f4f9ff4d,transparent 60%),linear-gradient(0deg,white,#ffffff40 6%,transparent 12%) }
   .hero-copy { width:100% }

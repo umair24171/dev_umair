@@ -6,7 +6,7 @@ import Logo from './Logo';
 import TrackedLink from './TrackedLink';
 
 const links = [
-  ['Services', '/services'], ['Work', '/work'], ['Pricing', '/pricing'],
+  ['Services', '/services'], ['Work', '/work'], ['Products', '/products'], ['Pricing', '/pricing'],
   ['About', '/about'], ['Insights', '/blog'],
 ];
 
@@ -16,7 +16,7 @@ export default function SiteHeader() {
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width:581px)');
+    const desktop = window.matchMedia('(min-width:761px)');
     function onChange() {
       if (desktop.matches) panel.current?.close();
     }
@@ -26,7 +26,7 @@ export default function SiteHeader() {
 
   const navigation = links.map(([name, href]) =>
     <Link key={href} href={href}
-      aria-current={pathname === href ? 'page' : undefined}
+      aria-current={pathname === href ? 'page' : pathname.startsWith(href + '/') ? 'location' : undefined}
       onClick={() => panel.current?.close()}>{name}</Link>
   );
 

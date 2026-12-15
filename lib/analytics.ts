@@ -4,7 +4,7 @@ const serviceSlugs = Object.values(serviceNames);
 export function analyticsService(value: string) { return serviceNames[value] || (serviceSlugs.includes(value) ? value : 'unspecified'); }
 export function analyticsParameters(pathname: string, input: Record<string, string> = {}) {
   const fixedPages = ['/', '/about', '/blog', '/contact', '/pricing', '/privacy', '/security', '/evidence', '/samples', '/services', '/work'];
-  const page = fixedPages.includes(pathname) ? pathname
+  const page = fixedPages.includes(pathname) || ['/products', '/products/invoice-batch-checker', '/products/crm-import-preflight'].includes(pathname) ? pathname
     : pathname.startsWith('/blog/') ? '/blog/[slug]'
     : serviceSlugs.some(s => pathname === '/services/' + s) ? pathname
     : pathname.startsWith('/work/agents/') ? '/work/agents/[slug]'

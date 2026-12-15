@@ -15,6 +15,7 @@ export default function SiteFooter() {
           <b>Studio</b>
           <Link href="/services">Services</Link>
           <Link href="/work">Work</Link>
+          <Link href="/products">Products</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/about">About</Link>
         </div>

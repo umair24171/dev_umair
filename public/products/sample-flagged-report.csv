@@ -1,0 +1,6 @@
+﻿"Record","Supplier","Invoice ID","Subtotal","Tax","Total","Expected total","Status","Checks","Review note"
+"2","Juniper Studio","JS-103","250.00","25.00","275.00","275.00","Flagged","Possible duplicate. See record 3",""
+"3","juniper  studio","js-103","250.00","25.00","275.00","275.00","Flagged","Possible duplicate. See record 2",""
+"4","Birch Logistics","BL-19","80.00","8.00","90.00","88.00","Flagged","Total mismatch. Expected 88.00",""
+"5","Harbor Print","","100.00","10.00","110.00","110.00","Flagged","Missing invoice ID",""
+"6","Cedar Labs","CL-42","100.00","TBD","100.00","","Flagged","Invalid tax",""

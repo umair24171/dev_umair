@@ -25,6 +25,7 @@ export default function Analytics() {
     if (pathname.startsWith('/services/')) track('service_viewed');
     if (pathname.startsWith('/work/')) track('demonstration_viewed');
     if (pathname === '/pricing') track('pricing_view');
+    if (pathname.startsWith('/products/')) track('product_view');
     if (pathname === '/security') track('security_view');
   }, [consent, pathname]);
   function choose(value: string) {
