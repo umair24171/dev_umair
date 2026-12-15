@@ -1,8 +1,7 @@
 ---
 title: "Why doesn’t the invoice total match the CSV?"
-excerpt: "Trace a 2.00 invoice discrepancy from the raw CSV to the original bill. Check for shifted columns, missing charges and unreadable tax before changing a total."
+excerpt: "Follow a 2.00 difference from a CSV row back to the source invoice. Learn how to separate a missing charge from a parsing error or an unreadable tax field."
 date: "2026-12-15"
-updated: "2026-12-16"
 intentKey: "invoice-total-csv-discrepancy"
 keywords: ["invoice total does not match CSV", "subtotal plus tax mismatch", "invoice exception report"]
 status: published
@@ -10,17 +9,13 @@ reviewed: true
 tags: ["Documents", "Invoices", "Operations"]
 ---
 
-Compare the **original invoice, raw CSV row and imported spreadsheet** in that order. If the raw row is correct but the spreadsheet differs, check the import settings. If the CSV itself differs from the bill, trace the exported fields and any adjustments before changing the total.
+When a CSV total differs from the invoice, compare the original document with the raw row before editing a cell. Check whether the export includes freight, discounts and rounding adjustments. Then confirm that the file reader interpreted the amounts correctly. Record the difference and leave the row open until you can explain it.
 
 ## What does a difference of 2.00 tell you?
 
-Find Birch Logistics in the [sample batch](/products/sample-invoices.csv). Here’s the entire record for invoice BL-19.
+Open the [sample batch](/products/sample-invoices.csv) and find Birch Logistics, invoice BL-19. The row lists a subtotal of 80.00, tax of 8.00 and a total of 90.00. A simple check gives 80.00 + 8.00 = 88.00. Subtracting that expected amount from the reported total leaves **+2.00**.
 
-`Birch Logistics,BL-19,80.00,8.00,90.00`
-
-The last three fields are subtotal, tax and reported total. The simplest check is **reported total − (subtotal + tax)**. For BL-19 that’s 90.00 − (80.00 + 8.00) = **+2.00**. The positive sign tells you the reported amount is higher.
-
-The next step depends on what you find on the original bill.
+There are several ways to get that same result. Here is how to distinguish them.
 
 | What you find on the source | Likely explanation | Next check |
 | --- | --- | --- |
@@ -30,24 +25,22 @@ The next step depends on what you find on the original bill.
 
 The fictional file contains no underlying bill. Choosing a cause from that row alone would be a guess. The sample report leaves it flagged.
 
-## How do you check whether the CSV imported correctly?
+## How can you tell whether the CSV reader is at fault?
 
 Open a copy in a plain-text editor. Compare the header and the first affected record with the columns shown in your spreadsheet. Check these three things before changing the arithmetic.
 
 1. **Column separator.** The sample supplier `"Acorn Paper, Ltd"` contains a comma inside quotes. It belongs in one field. If “Ltd” lands in the invoice ID column, fix the import settings first. The [CSV format description in RFC 4180](https://www.rfc-editor.org/rfc/rfc4180#section-2) explains quoted fields.
 2. **Decimal mark.** A semicolon-separated file might contain `80,00;8,00;90,00`. Choose the correct delimiter and decimal convention. Avoid removing all commas across the file.
-3. **Missing values.** Cedar Labs has text in the tax column. Entering zero would make the row balance, even though nobody has established how much tax was due. Keep the expected total blank until you can verify it.
+3. **Missing values.** Cedar Labs has `TBD` in its tax column. Substituting zero makes the numbers appear to balance. Keep the row open until the source confirms the tax amount.
 
-## What are the limits of a subtotal-plus-tax check?
+## Is a balanced row enough to approve a bill?
 
 A balanced row passes an arithmetic check. It says nothing about whether the supplier sent the invoice twice, whether the amount matches a purchase order or whether the goods arrived. [Microsoft’s invoice matching guide](https://learn.microsoft.com/en-us/dynamics365/finance/accounts-payable/accounts-payable-invoice-matching) explains which comparisons include purchase orders and receipts.
 
 In the sample, both Juniper entries balance at 275.00. They still need a [supplier and invoice number check](/blog/find-duplicate-invoices-in-excel). The small Oak Books invoice also balances. Expressed as whole hundredths, its calculation is simply 10 + 20 = 30.
 
-## How can you verify the exception report?
+## What should the reviewer receive?
 
-[Open the five flagged sample rows](/products/sample-flagged-report.csv). Look for **record 4**. Its reported total should be 90.00, its expected total 88.00 and its status Flagged. Compare that with record 6, where the expected total is blank because the tax is unreadable. Those two records need different follow-up.
+Keep the original CSV and a separate list of exceptions. Include the source row, supplier, invoice number, reported and expected totals, and a short note about what remains unresolved. A useful note for BL-19 would be “Check whether a delivery line explains the extra 2.00.”
 
-For BL-19, a useful review note is “Check whether a delivery line explains the extra 2.00.” Save that note alongside the original record number and keep the source file intact.
-
-[Invoice Batch Checker](/products/invoice-batch-checker) creates the report locally for single-currency batches with one row per invoice. If freight or discounts regularly appear in separate fields, include those fields in your [validation workflow](/services/workflow-automation) so reviewers don’t have to explain the same difference every week.
+[Download the five flagged sample rows](/products/sample-flagged-report.csv) to see the report format. [Invoice Batch Checker](/products/invoice-batch-checker) produces this report locally and lets you add review notes. It suits one-currency batches with one row per invoice and a simple subtotal-plus-tax rule. If other adjustments are routine, include them in a [custom validation workflow](/services/workflow-automation) so a valid charge doesn’t trigger the same exception every week.
