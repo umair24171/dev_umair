@@ -1,3 +1,4 @@
+import { StudioPage } from '@/app/components/StudioPage';
 import PageContext from '@/app/components/PageContext';
 import type { Metadata } from 'next';
 import { services } from '@/lib/site';
@@ -31,4 +32,11 @@ export const metadata: Metadata = {
     ]
   }
 };
-export default async function Contact({ searchParams }: { searchParams: Promise<{ service?: string | string[] }> }) { const { service } = await searchParams; const selected = services.find(item => item.slug === service); return <main id="main-content" className="contact-page"><PageContext path="/contact" name="Contact" type="ContactPage"/><ContactForm key={selected?.slug || "general"} initialProjectType={selected?.name} standalone/></main>; }
+export default async function Contact({ searchParams }: { searchParams: Promise<{ service?: string | string[] }> }) {
+  const { service } = await searchParams;
+  const selected = services.find(item => item.slug === service);
+  return <StudioPage>
+    <PageContext path="/contact" name="Contact" type="ContactPage"/>
+    <ContactForm key={selected?.slug || 'general'} initialProjectType={selected?.name} standalone/>
+  </StudioPage>;
+}

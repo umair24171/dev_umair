@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import ProblemEntries from '../components/ProblemEntries';
 import Link from 'next/link';
+import { StudioPage, StudioIntro, StudioPhoto, StudioCallout } from '@/app/components/StudioPage';
 import { services } from '@/lib/site';
 export const metadata: Metadata = {
   "title": "AI agents & automation services",
@@ -31,4 +31,17 @@ export const metadata: Metadata = {
     ]
   }
 };
-export default function Services() { return <main id="main-content"><section className="shell page-hero"><h1>Build around the work<br/>your team repeats.</h1><p className="section-copy">From the first manual handoff to the integration that stopped working. Start with a bounded task, an accountable owner and a clear outcome.</p></section><ProblemEntries/><section className="shell section service-list" aria-label="Services by implementation type">{services.map(s => <Link className="service-row" href={`/services/${s.slug}`} key={s.slug}><div><h2>{s.name}</h2><p>{s.description}</p></div><span className="service-arrow"></span></Link>)}</section><div className="shell"><section className="shell section"><h2>Start with an inquiry pilot</h2><p className="section-copy">See the scope, acceptance checks and next steps.</p><Link className="text-link" href="/pricing#inquiry-pilot">See the pilot offer</Link></section></div></main>; }
+export default function Services() {
+  return <StudioPage>
+    <div className="st-split st-opening">
+      <StudioIntro label="Services" title={<>Automate the work <em>you repeat.</em></>} summary="Choose one task, one owner and a result your team can check."/>
+      <StudioPhoto src="/home-studio/workflow-planning.webp" alt="A hand maps an inquiry workflow on a glass board." title="Workflow planning" caption="Intake to review"/>
+    </div>
+    <section className="st-offerings" aria-label="Services">
+      {services.map(service => <Link key={service.slug} className="st-offering" href={`/services/${service.slug}`}>
+        <div><h2>{service.name}</h2><p>{service.description}</p></div>
+      </Link>)}
+    </section>
+    <StudioCallout title="Start with one inquiry." summary="Scope one intake source, one destination and a reviewer who owns the first reply." href="/pricing#inquiry-pilot" action="Explore the pilot"/>
+  </StudioPage>;
+}

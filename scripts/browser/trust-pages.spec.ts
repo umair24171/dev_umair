@@ -97,7 +97,7 @@ test('new pages are discoverable while internal pilot drafts and the held bookin
   }
 });
 
-test('the hero shows a readable workflow with reduced motion and no background API request', async ({ page }) => {
+test('homepage demos are keyboard accessible, responsive and local with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const backgroundRequests: string[] = [];
   page.on('request', request => {
@@ -107,27 +107,34 @@ test('the hero shows a readable workflow with reduced motion and no background A
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  const workflow = page.locator('[aria-label="Inquiry workflow"]');
-  for (const title of ['Incoming inquiry', 'Structured record', 'Human approval']) {
-    await expect(workflow.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  }
-  const portrait = workflow.getByRole('img', { name: 'Umair Bilal gesturing toward the inquiry workflow.' });
-  await expect(portrait).toBeVisible();
-  expect(await portrait.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const hero = page.locator('.sky');
+  await expect(hero.getByRole('heading', { level: 1 })).toContainText('Put busywork');
+  await expect(hero.locator('.sky-scene')).toHaveCSS('animation-name', 'none');
   for (const width of [320, 360, 375, 390, 414, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => hero.locator('img').evaluate((img: HTMLImageElement) =>
+      img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith(innerWidth <= 580 ? 'flight-portrait.webp' : 'flight.webp')
+    )).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), width + 'px: horizontal overflow').toBe(true);
-    for (const card of await workflow.getByRole('listitem').all()) {
-      const bounds = await card.boundingBox();
-      expect(bounds, width + 'px: workflow card').not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-      expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth), width + 'px: clipped card text').toBe(true);
+  }
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const trigger = hero.getByRole('button', { name: 'Try a demo' });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Try a workflow' });
+    await expect(dialog).toBeVisible();
+    for (const [name, action] of [['Lead intake', 'Structure requirements'], ['Support', 'Find grounded answer'], ['Invoices', 'Extract fields']]) {
+      await dialog.getByRole('button', { name, exact: true }).click();
+      await dialog.getByRole('button', { name: action }).click();
+      expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
   }
   expect(backgroundRequests).toEqual([]);
-  expect(await workflow.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
-  await page.getByRole('link', { name: 'Explore the work', exact: true }).focus();
+  await hero.getByRole('link', { name: 'Explore work' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp('/work$'));
 });

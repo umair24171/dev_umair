@@ -11,10 +11,10 @@
 .proof p:last-child { margin-bottom:0; }
 .evidence { display:flex; flex-wrap:wrap; gap:12px; margin-block:24px; }
 .architecture { counter-reset:stage; list-style:none; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
-.architecture li { min-width:0; padding:22px; border:1px solid var(--line); border-radius:10px; }
+.architecture li { min-width:0; padding:22px; border:1px solid var(--line); border-radius:18px; }
 .architecture h3 { font-size:18px; line-height:1.4; margin-bottom:10px; }
 .architecture p { color:var(--muted); margin:0; }
-.output { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; padding:24px; border:1px solid var(--line); border-radius:10px; background:#080e13; color:var(--foreground); font-size:12px; line-height:1.7; max-height:620px; overflow:auto; }
+.output { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; padding:24px; border:1px solid var(--line); border-radius:18px; background:#edf5ff; color:var(--foreground); font-size:14px; line-height:1.7; max-height:620px; overflow:auto; }
 .tableWrap { overflow-x:auto; }
 .table { width:100%; border-collapse:collapse; font-size:14px; }
 .table caption { text-align:left; color:var(--muted); margin-bottom:16px; }
@@ -34,3 +34,12 @@
 .heroFigure img { border:1px solid var(--line); border-radius:14px; }
 .heroFigure figcaption { color:var(--muted); font-size:12px; margin-top:12px; }
 @media(max-width:600px) { .cardBody { padding:22px; } }
+
+.content { max-width:1050px; margin:0 auto; padding-bottom:0 }
+.content h2 { margin-bottom:18px; font-weight:550; letter-spacing:-.04em }
+.content section { border-top:1px solid var(--line); padding-top:34px; margin:40px 0 }
+.content p { margin:12px 0; color:var(--muted) }
+.proof { background:var(--sky); border-radius:18px }
+.content .coverImage { border-radius:18px }
+.content .tableWrap { margin:26px 0 }
+.evidence { margin-top:-12px; margin-bottom:50px }

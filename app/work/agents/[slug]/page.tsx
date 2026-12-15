@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { agentProjects, agentProjectPath } from '@/lib/agent-portfolio';
 import { site } from '@/lib/site';
 import styles from '@/app/components/AgentPortfolio.module.css';
+import { CaseHeader } from '../../CaseLayout';
 
 export function generateStaticParams() { return agentProjects.map(({slug}) => ({slug})); }
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata> {
@@ -13,15 +14,10 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 }
 export default async function AgentProjectPage({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;const project=agentProjects.find(p=>p.slug===slug);if(!project)notFound();
-  return <main id="main-content">
-    <section className="shell page-hero">
-      <Link href="/work#agent-projects-title" className="breadcrumb"> All work</Link>
-      
-      <h1>{project.name}</h1><p className={styles.intro}>{project.summary}</p>
-      <div className="tags">{project.stack.map(tag=><span key={tag}>{tag}</span>)}</div>
+  return <main id="main-content" className="wrap work-content">
+    <CaseHeader name={project.name} label="Database agent · Recorded run" summary={project.summary} stack={project.stack} />
       <div className={styles.evidence}><a className="button button-small" href={project.repoUrl} target="_blank" rel="noopener noreferrer">View GitHub source ↗</a><a className="button button-small button-secondary" href={project.ciUrl} target="_blank" rel="noopener noreferrer">Inspect passing CI ↗</a></div>
-    </section>
-    <div className={`shell ${styles.content}`}>
+    <div className={styles.content}>
       <figure className={styles.heroFigure}><Image className={styles.coverImage} src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} sizes="(max-width: 800px) 100vw, 1200px" priority /><figcaption>Recorded CI output. <a className="text-link" href={project.image.source} target="_blank" rel="noopener noreferrer">Open the source log ↗</a></figcaption></figure>
       <div className={styles.proof}><p>This is a command line implementation with recorded runs. <Link className="text-link" href="/evidence">How to read this evidence</Link>.</p><p>Tests and demos use a deterministic mock provider. A Claude adapter sits behind the same interface; its live quality remains unmeasured.</p></div>
       <section aria-labelledby="agent-problem"><h2 id="agent-problem">Problem</h2><p>{project.problem}</p></section>

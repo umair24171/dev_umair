@@ -1,3 +1,4 @@
+import { StudioPage } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { site } from '@/lib/site';
@@ -11,11 +12,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: ['/samples/inquiry-pilot-operating-notes/opengraph-image'] },
 };
 export default function OperatingSample() {
-  return <main id="main-content" className={`shell content-page ${styles.document}`}>
+  return <StudioPage><article className={`st-document ${styles.document}`}>
     <p className={styles.note}>This is a sample document using fictional business data.</p>
-    <h1>Inquiry pilot: operating notes</h1>
+    <header className="st-intro"><h1>Inquiry pilot: operating notes</h1></header>
     <p>For an example service business with one website form, one inquiry tracker and a named reviewer. The handover identifies the deployed workflow, account owners and operator controls.</p>
-    <nav className={styles.actions} aria-label="Sample document actions"><a href="/samples/inquiry-pilot-operating-notes.pdf" download>Download PDF</a><Link href="/samples">All sample documents</Link></nav>
+    <nav className={styles.actions} aria-label="Sample document actions"><a href="/samples/inquiry-pilot-operating-notes.pdf" download className="btn">Download PDF</a><Link className="st-textlink" href="/samples">All sample documents</Link></nav>
     <section><h2>1. How it runs</h2><ol>
       <li>A website inquiry arrives with a request ID.</li>
       <li>The workflow checks required fields and looks for an earlier delivery of the same request.</li>
@@ -60,5 +61,5 @@ export default function OperatingSample() {
     <section><h2>8. Ownership and contacts</h2><p>The client owns the business accounts and API keys. Project permissions are removed at handover.</p><p>For a question about the agreed BuildZn implementation, contact <a href={`mailto:${site.email}`}>{site.email}</a>. Include the request ID, failed stage and a redacted observation. Do not send credentials or full confidential records.</p><p>An inquiry address is not an ongoing monitoring service.</p></section>
     <section><h2>9. Outside these notes</h2><p>New channels, additional integrations, historic migration, bulk outreach, unattended sending, new features and ongoing monitoring require a separate scope. A new provider limit or changed API can require investigation rather than a routine retry.</p></section>
     <p><Link href="/samples/inquiry-pilot-scope">Read the scope and acceptance document</Link> or <Link href="/pricing#inquiry-pilot">return to the pilot offer</Link>.</p>
-  </main>;
+  </article></StudioPage>;
 }

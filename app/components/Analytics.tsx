@@ -37,7 +37,7 @@ export default function Analytics() {
   return <>
     {consent === 'accepted' && <GoogleAnalytics gaId="G-FB9PXBHDW9" />}
     {consent === 'pending' && <aside className="consent-banner" aria-label="Analytics preference">
-      <p><strong>Your privacy, your choice.</strong> Optional analytics help me understand which pages are useful. Your project details are never sent to analytics. <a href="/privacy">Privacy policy</a></p>
+      <p>Allow optional analytics to help improve BuildZn? <a href="/privacy">Privacy policy</a></p>
       <div><button type="button" className="button button-small button-secondary" onClick={() => choose('declined')}>No thanks</button><button type="button" className="button button-small" onClick={() => choose('accepted')}>Allow analytics</button></div>
     </aside>}
   </>;

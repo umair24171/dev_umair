@@ -1,3 +1,4 @@
+import { StudioPage, StudioIntro } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { site } from '@/lib/site';
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: ['/privacy/opengraph-image'] },
 };
 export default function Privacy() {
-  return <main id="main-content">
-    <section className="shell page-hero"><h1>Privacy and your inquiry.</h1><p className="section-copy">This page describes the services used by this website and how I handle your project inquiry. Updated October 26, 2026.</p></section>
-    <article className="shell content-page">
+  return <StudioPage>
+    <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated October 26, 2026."/>
+    <article className="st-reading st-longform">
       <h2>Who to contact</h2>
       <p>BuildZn is Umair Bilal’s independent AI agents and business automation studio. For privacy questions, correction or deletion requests, contact <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       <h2>Project inquiries</h2>
@@ -38,5 +39,5 @@ export default function Privacy() {
       <h2>Questions or requests</h2>
       <p>Email me to ask what inquiry information I hold, correct it or request deletion. Include enough context to identify the inquiry without sending sensitive documents. I will review the request and explain any applicable limits.</p>
     </article>
-  </main>;
+  </StudioPage>;
 }

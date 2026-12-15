@@ -1,3 +1,4 @@
+import { StudioPage, StudioIntro, StudioPhoto } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import FirstEngagement from '../components/FirstEngagement';
 import Link from 'next/link';
@@ -11,10 +12,13 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: ['/pricing/opengraph-image'] },
 };
 export default function Pricing() {
-  return <main id="main-content">
-    <section className="shell page-hero"><h1>A clear scope.<br/>A price you can understand.</h1><p className="section-copy">I quote implementation against an agreed task and acceptance criteria. I assess feasibility before quoting a build. The final fee depends on the scope.</p></section>
-    <div className="shell"><FirstEngagement/></div>
-    <article className="shell content-page">
+  return <StudioPage>
+    <div className="st-split st-opening">
+      <StudioIntro label="Pricing & scope" title={<>Pricing for <em>your workflow.</em></>} summary="I quote a build after reviewing the task, your tools and the examples it needs to pass."/>
+      <StudioPhoto src="/home-studio/field-mapping.webp" alt="Source and destination fields mapped on a clipboard." title="Scope study" caption="Field ownership"/>
+    </div>
+    <FirstEngagement/>
+    <article className="st-reading st-longform">
       <h2>Start with discovery</h2><p>Share one workflow, its current steps, representative inputs, connected tools and the person responsible for exceptions. If an investigation is needed, its deliverables and fee are agreed before it begins. Discovery can lead to a build, a repair or a recommendation to keep the task manual.</p>
       <h2>What determines the build scope</h2><ul>
         <li>The number of systems and the API access available on your plans.</li>
@@ -29,7 +33,7 @@ export default function Pricing() {
       <h2>Repair and ongoing support</h2><p>A repair starts with logs and a reproducible failure. Investigation and implementation may be separate scopes. Monitoring, incident response, maintenance and new features require an agreed support arrangement. The proposal defines any included defect-support period.</p>
       <h2>Measure usefulness without guaranteed savings</h2><p>Choose a baseline and an evaluation method together. Handling time, error rates, review effort and provider costs can help assess a workflow. I do not promise guaranteed income, cost savings or universal AI accuracy.</p>
       <p><Link href="/evidence">See what the portfolio evidence shows</Link>.</p>
-      <Link href="/contact" className="button">Share your workflow</Link>
+      <Link href="/contact" className="btn">Share your workflow</Link>
     </article>
-  </main>;
+  </StudioPage>;
 }

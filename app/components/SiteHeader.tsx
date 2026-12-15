@@ -1,46 +1,66 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import Logo from './Logo';
 import TrackedLink from './TrackedLink';
-const links = [['Services', '/services'], ['Work', '/work'], ['Pricing', '/pricing'], ['About', '/about'], ['Insights', '/blog']];
+
+const links = [
+  ['Services', '/services'], ['Work', '/work'], ['Pricing', '/pricing'],
+  ['About', '/about'], ['Insights', '/blog'],
+];
+
 export default function SiteHeader() {
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const panel = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    const opener = trigger.current;
-    const width = window.matchMedia('(min-width: 801px)');
-    const onResize = () => { if (width.matches) setOpen(false); };
-    width.addEventListener('change', onResize);
-    document.body.style.overflow = 'hidden';
-    panel.current?.querySelector<HTMLElement>('button')?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
-      if (event.key === 'Tab') {
-        const elements = panel.current?.querySelectorAll<HTMLElement>('a, button');
-        if (!elements?.length) return;
-        const first = elements[0], last = elements[elements.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
+    const desktop = window.matchMedia('(min-width:581px)');
+    function onChange() {
+      if (desktop.matches) panel.current?.close();
     }
-    document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); width.removeEventListener('change', onResize); opener?.focus(); };
-  }, [open]);
-  return <header className="site-header"><div className="shell header-inner">
-    <Link href="/" aria-label="BuildZn home"><Logo width={138} height={35} /></Link>
-    <nav className="desktop-nav" aria-label="Main navigation">{links.map(([name, href]) => <Link key={name} href={href} aria-current={pathname === href ? 'page' : undefined}>{name}</Link>)}</nav>
-    <TrackedLink href="/contact" className="button button-small header-cta" location="header">Discuss your workflow </TrackedLink>
-    <button ref={trigger} type="button" className="menu-toggle" aria-label="Open menu" aria-expanded={open} aria-controls={open ? 'mobile-menu' : undefined} onClick={() => setOpen(true)}><span /><span /></button>
-    {open && <div className="mobile-menu" id="mobile-menu" ref={panel} role="dialog" aria-modal="true" aria-label="Navigation menu">
-      <div className="mobile-menu-top"><Logo width={138} height={35}/><button type="button" className="menu-close" aria-label="Close menu" onClick={() => setOpen(false)}>×</button></div>
-      <nav aria-label="Mobile navigation">{links.map(([name, href]) => <Link key={name} href={href} onClick={() => setOpen(false)}>{name}</Link>)}<Link href="/contact" className="button" onClick={() => setOpen(false)}>Discuss your workflow</Link></nav>
-      <p className="muted">AI agents. Business automation. Clear review points.</p>
-    </div>}
-  </div></header>;
+    desktop.addEventListener('change', onChange);
+    return () => desktop.removeEventListener('change', onChange);
+  }, []);
+
+  const navigation = links.map(([name, href]) =>
+    <Link key={href} href={href}
+      aria-current={pathname === href ? 'page' : undefined}
+      onClick={() => panel.current?.close()}>{name}</Link>
+  );
+
+  return <header className="mast">
+    <div className="wrap mast-in">
+      <Link href="/" aria-label="BuildZn home"><Logo /></Link>
+      <nav className="desktop-nav" aria-label="Main navigation">{navigation}</nav>
+      <TrackedLink className="head-contact" href="/contact" location="header">Let’s talk</TrackedLink>
+      <button type="button" ref={trigger} className="menu" aria-label="Open menu"
+        aria-controls="mobile-menu" aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+        <span /><span />
+      </button>
+    </div>
+    <dialog ref={panel} id="mobile-menu" aria-label="Navigation menu" onClose={() => trigger.current?.focus()}
+      onKeyDown={event => {
+        if (event.key !== 'Tab') return;
+        const items = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && event.target === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && event.target === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}>
+      <div className="mobile-menu-top">
+        <Logo />
+        <button type="button" className="close" aria-label="Close menu" onClick={() => panel.current?.close()} />
+      </div>
+      <nav aria-label="Mobile navigation">
+        {navigation}
+        <Link href="/contact" onClick={() => panel.current?.close()}>Discuss your workflow</Link>
+      </nav>
+    </dialog>
+  </header>;
 }

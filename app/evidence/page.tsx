@@ -1,3 +1,4 @@
+import { StudioPage, StudioIntro } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { site } from '@/lib/site';
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function Evidence() {
-  return <main id="main-content">
-    <section className="shell page-hero"><h1>What this site does and doesn&apos;t show</h1><p className="section-copy">Use the work to inspect how a system behaves and where its limits begin.</p></section>
-    <article className="shell content-page">
+  return <StudioPage>
+    <StudioIntro label="Portfolio evidence" title="Inspect the work." summary="Use the work to inspect how a system behaves and where its limits begin."/>
+    <article className="st-reading st-longform">
       <p>The three browser demos run on sample data and take no external business actions. The public builds link to public source. Nothing on this site is a client result, a certification or a measured business outcome.</p>
       <h2>Browser workflows</h2>
       <p>I built the inquiry, support and document interfaces and their deterministic functions. You can inspect required-field checks, source matching, editable drafts, validation and review gates.</p>
@@ -31,5 +32,5 @@ export default function Evidence() {
       <p>A useful starting point is one input, one expected result and a named reviewer. The scope should identify permissions, failures, acceptance checks and the accounts needed to run it.</p>
       <p><Link href="/samples/inquiry-pilot-scope">Read a scope and acceptance example</Link>, <Link href="/security">check data handling</Link>, or <Link href="/work">inspect the work</Link>.</p>
     </article>
-  </main>;
+  </StudioPage>;
 }

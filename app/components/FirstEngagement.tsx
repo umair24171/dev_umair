@@ -2,19 +2,19 @@ import Link from 'next/link';
 import { site } from '@/lib/site';
 
 export default function FirstEngagement() {
-  return <section id="inquiry-pilot" className="first-engagement" aria-labelledby="pilot-heading">
-    <div className="pilot-intro">
-      <h2 id="pilot-heading">Start with an inquiry workflow pilot.</h2>
+  return <section id="inquiry-pilot" className="st-pilot" aria-labelledby="pilot-heading">
+    <div className="st-pilot-intro">
+      <p className="kicker">First engagement</p><h2 id="pilot-heading">Start with an inquiry workflow pilot.</h2>
       <p>For a service business that copies incoming requests into a tracker and writes each first reply by hand. Scope one intake source, one agreed destination and a named human reviewer.</p>
       {site.pilotPrice && <p><strong>Inquiry pilot:</strong> {site.pilotPrice}</p>}
       {site.discoveryFee && <p><strong>Fixed discovery fee:</strong> {site.discoveryFee}</p>}
       <p className="field-help">The final fee depends on the agreed scope. Provider usage and subscriptions are listed separately.</p>
-      <Link href="/contact?service=workflow-automation" className="button">Discuss an inquiry pilot</Link>
-      <Link href="/work/inquiry-assistant" className="problem-demo-link">Try the inquiry workflow</Link>
+      <Link href="/contact?service=workflow-automation" className="btn">Discuss an inquiry pilot</Link>
+      <Link href="/work/inquiry-assistant" className="st-textlink">Try the inquiry workflow</Link>
     </div>
-    <div className="pilot-scope">
+    <div className="st-pilot-scope">
       <h3>Deliverables to agree</h3>
-      <ul>
+      <ul className="st-list">
         <li>A map of the input, required fields, owner and approval points.</li>
         <li>One intake-to-record workflow with validation and duplicate handling.</li>
         <li>An editable reply draft for human approval; no unattended sending.</li>

@@ -73,6 +73,7 @@ test('contact: simulated private capture success and failure without real storag
   await expect(page.getByRole('status')).toContainText('email service accepted an owner notification');
 });
 test('desktop and mobile: accessible routes, no overflow, keyboard menu', async ({ page }) => {
+  test.setTimeout(150_000); // 93 navigations and accessibility scans across three viewport sizes
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/services', '/services/ai-agents', '/services/workflow-automation', '/services/api-integrations', '/services/automation-repair', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/pricing', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/about', '/contact', '/blog', '/blog/n8n-webhook-not-working', '/work/nexusos-agent-operations', '/work/seo-content-agent', '/work/video-production-pipeline', '/work/content-production-pipeline', '/work/buildzn-web-platform', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', '/privacy']) {
@@ -90,7 +91,7 @@ test('desktop and mobile: accessible routes, no overflow, keyboard menu', async 
 
 test('portfolio distinguishes source studies from working demos and provides valid captures',async({page})=>{
  await page.goto('/work?type=build');await expect(page.locator('.project-card')).toHaveCount(5);
- await page.getByRole('link',{name:'BuildZn-built workflows',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(3);
+ await page.getByRole('link',{name:'Browser workflows',exact:true}).click();await expect(page.locator('.project-card')).toHaveCount(3);
  for(const slug of ['nexusos-agent-operations','content-production-pipeline','video-production-pipeline','seo-content-agent','buildzn-web-platform']) {
   await page.goto('/work/'+slug);await expect(page.locator('.case-workbench')).toBeVisible();await expect(page.locator('.demo-workbench')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Inspect the evidence'})).toBeVisible();

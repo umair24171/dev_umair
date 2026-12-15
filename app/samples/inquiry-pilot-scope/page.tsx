@@ -1,3 +1,4 @@
+import { StudioPage } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { site } from '@/lib/site';
@@ -11,11 +12,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: ['/samples/inquiry-pilot-scope/opengraph-image'] },
 };
 export default function ScopeSample() {
-  return <main id="main-content" className={`shell content-page ${styles.document}`}>
+  return <StudioPage><article className={`st-document ${styles.document}`}>
     <p className={styles.note}>This is a sample document using fictional business data.</p>
-    <h1>Inquiry pilot: scope and acceptance</h1>
+    <header className="st-intro"><h1>Inquiry pilot: scope and acceptance</h1></header>
     <p>Prepared for an example service business. Version 1. The written scope defines dates, account access and commercial terms before work starts.</p>
-    <nav className={styles.actions} aria-label="Sample document actions"><a href="/samples/inquiry-pilot-scope.pdf" download>Download PDF</a><Link href="/samples">All sample documents</Link></nav>
+    <nav className={styles.actions} aria-label="Sample document actions"><a href="/samples/inquiry-pilot-scope.pdf" download className="btn">Download PDF</a><Link className="st-textlink" href="/samples">All sample documents</Link></nav>
     <section><h2>1. Purpose and boundaries</h2><p>Capture an incoming service request once, check the required information, create a record and prepare an editable first reply for a named person to review.</p><p>The pilot covers one intake source, one agreed destination and one human review step. It does not send a reply without approval.</p></section>
     <section><h2>2. Input map and required fields</h2><dl>
       <dt>Source and trigger</dt><dd>One website inquiry form. A valid submission starts the workflow.</dd>
@@ -54,5 +55,5 @@ export default function ScopeSample() {
     <section><h2>8. Fees, costs and payment</h2><p>Final fees depend on the agreed scope. Agree the fee, currency and payment terms in writing before work starts.</p><p>Hosting, model usage, databases, automation subscriptions, email and other provider costs are listed separately.</p></section>
     <section><h2>9. Changes and handover</h2><p>Record a requested change, its reason and its effect on scope, acceptance checks, dates and price. I agree those effects in writing before implementing work outside the approved scope.</p><p>At handover, the client owns the business accounts and API keys. Record source or workflow access, the operating notes, acceptance results and the removal of project permissions.</p></section>
     <p><Link href="/samples/inquiry-pilot-operating-notes">Read the operating notes</Link> or <Link href="/pricing#inquiry-pilot">return to the pilot offer</Link>.</p>
-  </main>;
+  </article></StudioPage>;
 }

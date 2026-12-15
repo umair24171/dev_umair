@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import './DemoWorkbench.css';
 import { track } from './Analytics';
 import { answerSupport, createInquiryLead, extractInvoice, inquirySamples, invoiceCsv, invoiceSamples, knowledge, parseInquiry, validateInvoice, type Invoice } from '@/lib/demos';
 

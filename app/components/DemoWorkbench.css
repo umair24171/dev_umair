@@ -1,0 +1,46 @@
+.demo-workbench {
+  background:#edf5ff; border:1px solid #cfddf0; border-radius:20px; overflow:hidden;
+  margin-bottom:46px; color:var(--ink); text-align:left; container-type:inline-size;
+}
+.demo-topbar { padding:17px 25px; font-size:15px; color:var(--accent); border-bottom:1px solid #cfddf0 }
+.demo-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.demo-panel { min-width:0; padding:clamp(18px,2.1vw,30px); color:var(--muted); font-size:15px; overflow-wrap:anywhere }
+.demo-panel + .demo-panel { border-left:1px solid #cfddf0; background:#fff }
+.demo-panel h3 { font-size:clamp(20px,1.8vw,27px); margin-bottom:20px; letter-spacing:-.04em; line-height:1.16; color:var(--ink); text-wrap:initial }
+.demo-panel h4 { margin:0 0 6px; font-size:15px; color:var(--ink) }
+.demo-panel label { display:block; font-weight:550; color:var(--ink); margin-bottom:7px; font-size:15px }
+.demo-panel :is(textarea,input:not([type=checkbox])) { width:100%; margin-bottom:12px; font:inherit; color:var(--ink); background:white; border:1px solid #93abc9; border-radius:10px; padding:10px 12px; line-height:1.5 }
+.demo-panel textarea { resize:vertical; min-height:85px; display:block }
+.demo-panel p { margin-bottom:14px }
+.demo-panel .button { margin-bottom:15px; max-width:100%; min-height:42px }
+.demo-panel .button:disabled { background:#e6ecf5; border-color:#d8e3ef; color:#42516b; opacity:1 }
+.demo-choices { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 18px }
+.demo-choices .chip { padding:8px 12px; background:white; color:#17439d; border:1px solid #bed0e9; font-weight:500; font-size:14px; line-height:1.35; border-radius:20px }
+.demo-choices .chip:hover { color:white; background:var(--accent) }
+.demo-panel .sample-record { white-space:pre-wrap; overflow-wrap:anywhere; padding:15px; background:var(--panel); border-radius:12px; font-size:13px; line-height:1.6 }
+.demo-panel .record { margin:0 0 16px }
+.demo-panel .record > div { display:grid; grid-template-columns:72px minmax(0,1fr); gap:9px; padding:9px 0; border-bottom:1px solid var(--line) }
+.demo-panel dt { font-size:14px; color:var(--muted); text-transform:capitalize }
+.demo-panel dd { margin:0; color:var(--ink) }
+.demo-panel .field-help { font-size:14px }
+.demo-panel .validation-error,.demo-panel .validation-ok,.demo-panel .source-link { display:block; line-height:1.55; border-left:3px solid; padding:6px 0 6px 12px; font-size:14px }
+.demo-panel .validation-error { color:#953323 }
+.demo-panel ul.validation-error { padding-left:24px }
+.demo-panel .validation-ok { color:#135949 }
+.demo-panel .source-link { color:var(--accent); text-decoration:underline; text-underline-offset:3px }
+.demo-panel .kb-source + .kb-source { border-top:1px solid #c6d9ee; padding-top:17px }
+.demo-panel .kb-source:target { outline:2px solid var(--accent); outline-offset:5px }
+.invoice-fields { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.invoice-fields label { text-transform:capitalize }
+.invoice-fields>div { min-width:0 }
+.demo-panel .review-checkbox { display:flex; gap:10px; align-items:flex-start; margin:12px 0 20px; font-weight:450 }
+.review-checkbox input { flex-shrink:0; height:17px; width:17px; accent-color:var(--accent) }
+@container (max-width: 900px) {
+  .demo-columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .demo-panel:nth-child(3) { grid-column:1/-1; border-left:none; border-top:1px solid #cfddf0 }
+}
+@container (max-width: 610px) {
+  .demo-columns { display:block }
+  .demo-panel + .demo-panel { border-left:none; border-top:1px solid #cfddf0 }
+  .demo-panel textarea,.demo-panel input { font-size:16px }
+}

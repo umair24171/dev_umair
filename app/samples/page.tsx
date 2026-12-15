@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { StudioPage, StudioIntro, StudioCallout } from '@/app/components/StudioPage';
 import { site } from '@/lib/site';
 
 const title = 'Inquiry pilot sample documents';
@@ -9,13 +10,18 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: site.url + '/samples', images: [{ url: '/samples/opengraph-image', width: 1200, height: 630, alt: 'BuildZn inquiry pilot documents' }] },
   twitter: { card: 'summary_large_image', title, description, images: ['/samples/opengraph-image'] },
 };
+const documents = [
+  { slug: 'inquiry-pilot-scope', title: 'Scope and acceptance', summary: 'Inputs, field ownership, approval points, deliverables and the checks used to accept the pilot.' },
+  { slug: 'inquiry-pilot-operating-notes', title: 'Operating notes', summary: 'Daily checks, run history, recovery and the responsibilities of the operator who owns the workflow.' },
+];
+
 export default function Samples() {
-  return <main id="main-content">
-    <section className="shell page-hero"><h1>See the documents before the build.</h1><p className="section-copy">These examples show how I would define a focused inquiry pilot and explain its day-to-day operation.</p></section>
-    <article className="shell content-page">
-      <h2>Scope and acceptance</h2><p>Inputs, owners, approval points, deliverables, exclusions and the checks used to decide whether the agreed work is complete.</p><p><Link href="/samples/inquiry-pilot-scope">Read the scope and acceptance document</Link> or <a href="/samples/inquiry-pilot-scope.pdf" download>download its PDF</a>.</p>
-      <h2>Operating notes</h2><p>Daily and weekly checks, log fields, recovery, pausing the workflow and replacing credentials.</p><p><Link href="/samples/inquiry-pilot-operating-notes">Read the operating notes</Link> or <a href="/samples/inquiry-pilot-operating-notes.pdf" download>download their PDF</a>.</p>
-      <p>The web pages are also formatted for printing. <Link href="/pricing#inquiry-pilot">Read the inquiry pilot offer</Link> and <Link href="/security">check data handling</Link> before sending a brief.</p>
-    </article>
-  </main>;
+  return <StudioPage>
+    <StudioIntro label="Sample documents" title="Inside an inquiry pilot." summary="See how a pilot is scoped, tested and handed over to the person who runs it."/>
+    <section aria-label="Sample documents" className="st-offerings st-documents">
+      {documents.map(doc => <article key={doc.slug} className="st-doc-row"><Link href={`/samples/${doc.slug}`} className="st-offering"><div><h2>{doc.title}</h2><p>{doc.summary}</p></div></Link><a className="st-textlink" href={`/samples/${doc.slug}.pdf`} download>Download {doc.title.toLowerCase()} PDF</a></article>)}
+    </section>
+    <StudioCallout title="Scope your own pilot." summary="Start with a single intake source, destination and human reviewer." href="/pricing#inquiry-pilot" action="Pricing and scope"/>
+    <p className="st-further"><Link className="st-textlink" href="/security">Check data handling before sharing a brief</Link></p>
+  </StudioPage>;
 }

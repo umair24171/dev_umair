@@ -1,3 +1,4 @@
+import { StudioPage, StudioIntro } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { site } from '@/lib/site';
@@ -11,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function Security() {
-  return <main id="main-content">
-    <section className="shell page-hero"><h1>Know where your data goes.</h1><p className="section-copy">I’m Umair, the developer behind BuildZn. Here is how this website handles information and what needs to be agreed before I build a workflow for your business.</p></section>
-    <article className="shell content-page">
+  return <StudioPage>
+    <StudioIntro label="Data handling" title="Know where your data goes." summary="I’m Umair, the developer behind BuildZn. Here is how this website handles information and what needs to be agreed before I build a workflow for your business."/>
+    <article className="st-reading st-longform">
       <h2>What to share in an inquiry</h2>
       <p>The contact form asks for your name, email, service and a short workflow brief. Budget and referral details are optional. Describe the task, the tools involved and who checks the result. A redacted example is enough to start.</p>
       <p>Please leave out passwords, API keys, sensitive personal data and confidential client records. Do not paste credentials into the form or public demos. If the work needs sensitive material, ask me how to share it before sending it.</p>
@@ -40,5 +41,5 @@ export default function Security() {
       <h2>Raise a concern</h2>
       <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> to ask about access, correct an inquiry or request deletion. Include enough context to identify the request and leave out sensitive documents.</p>
     </article>
-  </main>;
+  </StudioPage>;
 }

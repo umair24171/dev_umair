@@ -1,51 +1,104 @@
-import Image from 'next/image';
+'use client';
 import Link from 'next/link';
-import TrackedLink from './TrackedLink';
-import styles from './HomeHero.module.css';
+import Image from 'next/image';
+import { useRef, useState, type PointerEvent } from 'react';
+import DemoWorkbench from './DemoWorkbench';
 
-const steps = [
-  { title: 'Incoming inquiry', caption: 'Capture the request', icon: 'inquiry' },
-  { title: 'Structured record', caption: 'Organize the details', icon: 'record' },
-  { title: 'Human approval', caption: 'Review the reply', icon: 'approval' },
-] as const;
+const workflows = [
+  { slug: 'inquiry-assistant', name: 'Lead intake', title: 'Organize new leads', text: 'Turn a form submission into a lead record and a reply you can edit.' },
+  { slug: 'support-assistant', name: 'Support', title: 'Answer support questions', text: 'Find the right policy and flag questions that need a person.' },
+  { slug: 'document-processing', name: 'Invoices', title: 'Check an invoice', text: 'Catch a mismatched total before it reaches your spreadsheet.' },
+];
 
-function WorkflowIcon({ type }: { type: typeof steps[number]['icon'] }) {
-  return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {type === 'inquiry' && <><path d="M9 4h10l5 5v19H8V5a1 1 0 0 1 1-1Z"/><path d="M19 4v6h5M12 15h8M12 19h8M12 23h5"/></>}
-    {type === 'record' && <><rect x="5" y="5" width="22" height="7" rx="2"/><rect x="5" y="12" width="22" height="7" rx="2"/><rect x="5" y="19" width="22" height="7" rx="2"/><path d="M10 8.5h.01M10 15.5h.01M10 22.5h.01M15 8.5h7M15 15.5h7M15 22.5h7"/></>}
-    {type === 'approval' && <><circle cx="14" cy="10" r="5"/><path d="M4 27v-3a10 10 0 0 1 16-8M21 24l3 3 5-7"/></>}
-  </svg>;
+function drift(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const scene = event.currentTarget;
+  const rect = scene.getBoundingClientRect();
+  scene.style.setProperty('--drift-x', ((event.clientX - rect.left) / rect.width - .5) * 1.15 + '%');
+  scene.style.setProperty('--drift-y', ((event.clientY - rect.top) / rect.height - .5) * 1.15 + '%');
 }
 
 export default function HomeHero() {
-  return <section className={styles.hero} aria-labelledby="hero-heading">
-    <div className={styles.content}>
-      <div className={styles.copy}>
-        <h1 id="hero-heading">Automate the busywork<br className={styles.lineBreak}/> behind your<br className={styles.lineBreak}/><span> service business.</span></h1>
-        <p className={styles.description}>I build workflows that sort inquiries, prepare support answers and move information between your tools. You review the decisions that need your judgment.</p>
-        <div className={styles.actions}>
-          <TrackedLink href="/contact" className={styles.primary} location="hero">Discuss your workflow</TrackedLink>
-          <Link href="/work" className={styles.secondary}>Explore the work</Link>
-        </div>
-        <div className={styles.founder}>
-          <Image src="/umair-bilal.webp" alt="" width={40} height={40}/>
-          <p>Work directly with Umair Bilal.<br/><span>Clear scope. Human review. Documented handover.</span></p>
+  const modal = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState(0);
+  const [visited, setVisited] = useState<number[]>([]);
+
+  function choose(index: number) {
+    setActive(index);
+    setVisited(previous => previous.includes(index) ? previous : [...previous, index]);
+    modal.current?.scrollTo(0, 0);
+  }
+
+  function preview(index: number) {
+    choose(index);
+    modal.current?.showModal();
+  }
+
+  return <>
+    <section className="sky" aria-labelledby="hero-title" onPointerMove={drift}
+      onPointerLeave={({ currentTarget }) => {
+        currentTarget.style.removeProperty('--drift-x');
+        currentTarget.style.removeProperty('--drift-y');
+      }}>
+      <picture className="sky-scene">
+        <source media="(max-width:580px)" srcSet="/flight/flight-portrait.webp" />
+        <Image src="/flight/flight.webp" width={1817} height={866} alt="" unoptimized fetchPriority="high" loading="eager" />
+      </picture>
+      <div className="wrap sky-in">
+        <div className="hero-copy">
+          <h1 id="hero-title">Put busywork<br /><em>on autopilot.</em></h1>
+          <p>Custom AI agents that organize leads, draft support replies and check invoices for your team.</p>
+          <div className="hero-actions">
+            <button className="btn" aria-haspopup="dialog" onClick={() => preview(0)}>
+              <i className="play" aria-hidden="true" />Try a demo
+            </button>
+            <Link className="btn secondary" href="/work">Explore work</Link>
+          </div>
         </div>
       </div>
-      <div className={styles.visual} role="group" aria-label="Inquiry workflow">
-        <ol className={styles.flow}>
-          {steps.map(step => <li className={styles.step} key={step.icon}>
-            <span className={styles.icon}><WorkflowIcon type={step.icon}/></span>
-            <div className={styles.stepCopy}>
-              <h2>{step.title}</h2>
-              <p>{step.caption}</p>
-            </div>
-          </li>)}
-        </ol>
-        <div className={styles.portrait}>
-          <Image src="/hero/umair-pointing.webp" alt="Umair Bilal gesturing toward the inquiry workflow." width={1024} height={1536} sizes="(max-width: 600px) 280px, (max-width: 1000px) 420px, 440px" priority/>
-        </div>
+    </section>
+    <section className="wrap chosen" id="portfolio">
+      <div className="headline">
+        <h2>What can you <em>automate?</em></h2>
+        <Link className="text-link" href="/services">All services</Link>
       </div>
-    </div>
-  </section>;
+      <div className="workflow-grid">
+        {workflows.map((item, index) => <article className="workflow-card" key={item.slug}>
+          <button className="demo-cover" aria-haspopup="dialog" onClick={() => preview(index)}
+            aria-label={'Try the ' + item.name.toLowerCase() + ' demo'}>
+            <span className={'object object-' + index} />
+            <span className="round-play" aria-hidden="true"><i className="play" /></span>
+          </button>
+          <div className="demo-caption">
+            <h3><Link href={'/work/' + item.slug}>{item.title}</Link></h3>
+            <p>{item.text}</p>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <dialog ref={modal} id="sample" aria-labelledby="preview-title"
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) modal.current?.close();
+      }}>
+      <div className="dialog-head">
+        <h2 id="preview-title">Try a workflow</h2>
+        <button className="close" aria-label="Close demo" onClick={() => modal.current?.close()} />
+      </div>
+      <div className="selector" role="group" aria-label="Choose a workflow">
+        {workflows.map((item, index) => <button key={item.slug} aria-pressed={active === index}
+          onClick={() => choose(index)}>{item.name}</button>)}
+      </div>
+      <div id="demo-stage" className="work-content">
+        {visited.map(index => <div key={index} hidden={index !== active}>
+          <DemoWorkbench slug={workflows[index].slug} />
+        </div>)}
+      </div>
+      <Link href={'/work/' + workflows[active].slug} className="text-link" onClick={() => modal.current?.close()}>
+        Read the case study
+      </Link>
+    </dialog>
+  </>;
 }

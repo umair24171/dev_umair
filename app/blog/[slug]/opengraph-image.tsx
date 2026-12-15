@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         style={{
           width: '1200px',
           height: '630px',
-          background: '#06080f',
+          background: '#edf5ff',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -37,31 +37,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           overflow: 'hidden',
         }}
       >
-        {/* Purple glow top-left */}
-        <div style={{
-          position: 'absolute', top: '-80px', left: '-80px',
-          width: '400px', height: '400px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(147,51,234,0.35) 0%, transparent 70%)',
-        }} />
-        {/* Pink glow bottom-right */}
-        <div style={{
-          position: 'absolute', bottom: '-100px', right: '-100px',
-          width: '450px', height: '450px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(236,72,153,0.3) 0%, transparent 70%)',
-        }} />
-
-        {/* Top: avatar + site name */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{
-            width: '52px', height: '52px', borderRadius: '14px',
-            background: 'linear-gradient(135deg, #9333ea, #ec4899)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '24px', fontWeight: '900', color: 'white',
-          }}>U</div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ color: 'white', fontWeight: '800', fontSize: '22px', lineHeight: '1' }}>BuildZn</span>
-            <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '14px', marginTop: '4px' }}>AI Agents & Automation Studio</span>
-          </div>
+        <div style={{ display: 'flex', color: '#0b1b37', fontSize: 30, fontWeight: 700 }}>
+          Build<span style={{ color: '#1547ed' }}>Zn</span>
+          <span style={{ color: '#445571', marginLeft: 26 }}>Insights</span>
         </div>
 
         {/* Middle: title + excerpt */}
@@ -69,13 +47,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           <div style={{
             fontSize: title.length > 50 ? '42px' : '50px',
             fontWeight: '900',
-            color: 'white',
+            color: '#0b1b37',
             lineHeight: '1.15',
             letterSpacing: '-1px',
           }}>{shortTitle}</div>
           <div style={{
             fontSize: '20px',
-            color: 'rgba(255,255,255,0.5)',
+            color: '#445571',
             lineHeight: '1.5',
           }}>{shortExcerpt}</div>
         </div>
@@ -86,14 +64,14 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             {tags.slice(0, 3).map((tag) => (
               <span key={tag} style={{
                 padding: '6px 14px', borderRadius: '999px',
-                background: 'rgba(147,51,234,0.2)',
-                border: '1px solid rgba(147,51,234,0.4)',
-                color: '#c084fc', fontSize: '14px', fontWeight: '600',
+                background: '#dceaff',
+                border: '1px solid #a5c3fb',
+                color: '#1338ba', fontSize: '14px', fontWeight: '600',
               }}>{tag}</span>
             ))}
           </div>
           {date && (
-            <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '15px' }}>{date}</span>
+            <span style={{ color: '#445571', fontSize: '15px' }}>{date}</span>
           )}
         </div>
       </div>
