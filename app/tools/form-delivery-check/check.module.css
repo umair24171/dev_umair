@@ -1,0 +1,67 @@
+.page { max-width:1080px; --gap:clamp(48px,5vw,80px); padding-bottom:var(--block) }
+.page :global(.page-context) { width:100% }
+.page h1 em,.page h2 em { font:italic 400 1.12em/.98 var(--serif); color:var(--accent); letter-spacing:-.033em }
+.page h2 { font-size:clamp(36px,3.8vw,58px) }
+.intro { padding:clamp(34px,3.2vw,56px) 0 clamp(30px,3.1vw,48px); text-align:center }
+.intro h1 { font-size:clamp(46px,5.7vw,90px) }
+.intro p:last-child,.help p { color:var(--muted); font-size:clamp(17px,1.4vw,21px); margin:17px auto 0; max-width:59ch; line-height:1.49; text-wrap:balance; letter-spacing:-.02em }
+.check { border:1px solid var(--line); border-radius:24px; padding:clamp(20px,3vw,40px); box-shadow:0 14px 50px #1b58a40c }
+.bar,.actions,.private { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px }
+.private { gap:6px; color:var(--muted); font-size:.91rem }
+.mode { font-size:.94rem; font-weight:560; color:var(--accent) }
+.inputs,.notes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:20px }
+.inputs label { display:block; font-weight:560; font-size:clamp(17px,1.5vw,21px); letter-spacing:-.032em; margin-bottom:8px }
+.inputs textarea { display:block; border:1px solid #bbcee5; background:#f7faff; width:100%; min-height:115px; padding:12px 16px; border-radius:12px; resize:vertical; font:16px/1.54 ui-monospace,monospace }
+.inputs textarea:focus { background:white; border-color:var(--accent) }
+.hint,.results p { color:var(--muted); font-size:.94rem; letter-spacing:-.01em }
+.hint { margin-top:15px }
+.hint code { font-size:.94em }
+.actions { justify-content:flex-start; margin-top:22px; gap:10px 14px }
+.actions button,.bar button,.message button { min-height:44px }
+.actions :global(.btn) { padding:11px 21px }
+.clear { margin-left:auto; color:var(--muted); font-size:15px; font-weight:520 }
+.clear:hover { text-decoration:underline; text-underline-offset:4px }
+.results { border-top:1px solid var(--line); padding-top:26px; margin-top:28px }
+.results h2 { font-size:clamp(27px,2.4vw,36px); letter-spacing:-.045em; margin-bottom:6px }
+.table { margin-top:12px; max-height:410px; overflow:auto; font-size:16px; line-height:1.45 }
+.table table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums }
+.table th,.table td { padding:12px 8px; border-bottom:1px solid var(--line); vertical-align:middle }
+.table thead th { position:sticky; top:0; background:white; font-weight:550; color:var(--muted); font-size:.92em }
+.table th:nth-child(1) { width:31% }
+.table th:nth-child(2),.table th:nth-child(3) { width:15% }
+.table tbody th { font:500 1em/1.5 ui-monospace,monospace; overflow-wrap:anywhere }
+.flag,.match { display:inline-block; color:#89410c; background:#fff1d9; border-radius:8px; padding:4px 10px; font-size:.89em; font-weight:550 }
+.match { color:#075941; background:#e4f8ee }
+.message { color:#793207; background:#fff6e8; border-radius:12px; padding:16px; margin-top:22px }
+.notes,.help,.guides { margin-top:var(--gap) }
+.notes { grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr); gap:clamp(24px,4vw,72px) }
+.notes h3 { font-size:clamp(21px,1.6vw,26px); line-height:1.25; letter-spacing:-.033em }
+.notes p { color:var(--muted); margin-top:8px; letter-spacing:-.015em }
+.notes p + h3 { margin-top:23px }
+.help { border-radius:24px; background:var(--panel); padding:clamp(26px,4vw,64px); text-align:center }
+.help p { font-size:clamp(16px,1.25vw,19px) }
+.help .actions { justify-content:center }
+.guides h2 { margin-bottom:24px }
+.guides a { border-top:1px solid var(--line); display:flex; gap:16px; justify-content:space-between; padding:20px 0; font-size:clamp(20px,1.8vw,28px); line-height:1.25; letter-spacing:-.035em; font-weight:530 }
+.guides a span,.guides a:hover { color:var(--accent) }
+@media(max-width:740px) {
+  .intro,.help { text-align:left }
+  .intro p:last-child,.help p { margin-inline:0; text-wrap:pretty }
+  .check,.help { border-radius:18px; padding:clamp(14px,4vw,26px) }
+  .inputs,.notes { grid-template-columns:minmax(0,1fr); gap:18px }
+  .help .actions { justify-content:flex-start }
+  .actions :global(.btn) { padding:10px 15px; font-size:15px }
+  .table { font-size:14px }
+  .table th,.table td { padding:11px 3px }
+  .table th:nth-child(1) { width:18% }
+  .table th:nth-child(2) { width:17% }
+  .table th:nth-child(3) { width:22% }
+  .flag,.match { padding:4px 6px; line-height:1.4 }
+}
+@media(max-width:440px) {
+  .actions :global(.btn) { width:100% }
+  .actions { gap:8px }
+  .table { font-size:13px }
+  .table th:nth-child(2) { width:16% }
+  .table th:nth-child(3) { width:24% }
+}

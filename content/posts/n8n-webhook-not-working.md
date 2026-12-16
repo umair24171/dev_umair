@@ -2,7 +2,7 @@
 title: "n8n webhook fixes: URL, method and workflow state"
 excerpt: "Diagnose an n8n webhook that is not firing: check the test or production URL, HTTP method, workflow state and endpoint conflicts before changing code."
 date: "2026-10-01"
-updated: "2026-10-24"
+updated: "2026-12-16"
 status: published
 reviewed: true
 intentKey: "n8n-webhook-not-working"
@@ -37,6 +37,8 @@ Resolve an endpoint conflict by assigning a distinct endpoint or retiring the co
 When an execution exists, inspect where it stopped and how the webhook response is configured. A connection problem and a downstream validation failure should not share one vague “not working” diagnosis.
 
 For a long-running task, document what the caller considers a successful acknowledgement and how it will obtain the final outcome. Avoid repeatedly sending a real transaction just because a response was delayed. Give each sample delivery an identifier and inspect what already happened before repeating it.
+
+If n8n shows a successful execution but the inquiry is missing from your CRM, [trace the submission ID through the workflow](/blog/n8n-success-missing-lead) before you replay it.
 
 ## A safe request and observation worksheet
 

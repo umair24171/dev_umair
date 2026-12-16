@@ -15,7 +15,8 @@ test('quarantined articles and redirected duplicates are not public', () => {
   assert.deepEqual(slugs.sort(), [
     'agent-kill-boundary', 'ai-blog-writer-duplicate-topics', 'ai-workflow-scope-human-review',
     'automation-operating-costs', 'automation-validation-before-export', 'check-csv-before-hubspot-import',
-    'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'invoice-total-does-not-match-csv',
+    'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'hubspot-import-missing-company-associations',
+    'invoice-total-does-not-match-csv', 'n8n-success-missing-lead',
     'n8n-webhook-not-working',
   ]);
 });

@@ -28,7 +28,10 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}/>
     <div className="st-split">
       <StudioIntro label={service.name} title={presentation?.title || service.short} summary={service.description}>
-        <div className="st-actions"><TrackedLink href={`${site.contact}?service=${slug}`} location={slug} className="btn">Discuss your workflow</TrackedLink></div>
+        <div className="st-actions">
+          <TrackedLink href={`${site.contact}?service=${slug}`} location={slug} className="btn">Discuss your workflow</TrackedLink>
+          {slug === 'automation-repair' && <Link href="#monthly-maintenance" className="btn secondary">Monthly maintenance</Link>}
+        </div>
       </StudioIntro>
       {presentation && <aside className="st-instrument"><p className="st-caption">Workflow sequence</p><ol className="st-flow">
         {presentation.stages.map(stage => <li key={stage}><span aria-hidden="true" className="st-dot"/>{stage}</li>)}
@@ -37,6 +40,11 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     <div className="st-detail">
       <section><p className="kicker">The starting point</p><h2>Where the work gets stuck</h2><p>{service.problem}</p><p>{service.audience}</p>
         <h2>What we can scope</h2><ul className="st-list">{service.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+        {slug === 'automation-repair' && <section>
+          <h3>Check a missing inquiry</h3>
+          <p>Try the free <Link className="st-textlink" href="/tools/form-delivery-check">Form Delivery Check</Link> to compare submission IDs with your tracker. Equal totals can hide a repeated inquiry and a missing one.</p>
+          <p>See how to <Link className="st-textlink" href="/blog/n8n-success-missing-lead">trace a missing lead after a successful n8n run</Link> or <Link className="st-textlink" href="/blog/hubspot-import-missing-company-associations">check missing company links after a HubSpot import</Link>.</p>
+        </section>}
         {examples.length > 0 ? <section><h3>Try a relevant workflow</h3><div className="st-actions">{examples.map(project =>
           <Link className="btn secondary" href={`/work/${project.slug}`} key={project.slug}>{project.name}</Link>
         )}</div></section> : <Link className="st-textlink" href="/work">Explore the work</Link>}
@@ -47,6 +55,24 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <Link href="/pricing" className="st-textlink">How pricing works</Link>
       </aside>
     </div>
+    {slug === 'automation-repair' && <section id="monthly-maintenance" className="st-pilot" aria-labelledby="maintenance-heading">
+      <div className="st-pilot-intro">
+        <p className="kicker">Ongoing support</p>
+        <h2 id="maintenance-heading">Monthly maintenance</h2>
+        <p>If a missed inquiry could go unnoticed, I can check one workflow each month and show your team which records need attention.</p>
+        <p className="field-help">Tell me which tools you use and what should happen after each submission. Leave out credentials and customer records.</p>
+        <TrackedLink href={`${site.contact}?service=automation-repair`} className="btn" location="monthly-maintenance">Discuss monthly maintenance</TrackedLink>
+      </div>
+      <div className="st-pilot-scope">
+        <h3>What a monthly check can include</h3>
+        <ul className="st-list">
+          <li>Review alerts and compare source and destination records where both share a reliable ID.</li>
+          <li>Run an agreed test with sample data and verify the result in the destination.</li>
+          <li>Report open issues, gaps in the logs and who will follow up.</li>
+        </ul>
+        <p>We agree on the fee, coverage hours, response times and included fixes before support starts. I quote larger changes separately.</p>
+      </div>
+    </section>}
     <section id="acceptance-example" aria-label={`Illustrative scope: ${example.title}`} className="st-reading st-acceptance"><p className="kicker">Acceptance example</p><h2>{example.title}</h2>
       <h3>Input</h3><p>{example.input}</p><h3>Work and output</h3><p>{example.work}</p><p>{example.output}</p>
       <h3>Acceptance and failure checks</h3><ul className="st-list">{example.checks.map(check => <li key={check}>{check}</li>)}</ul>

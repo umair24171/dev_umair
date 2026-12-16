@@ -6,8 +6,8 @@ import { products } from '@/lib/products';
 import { checkoutConfig } from '@/lib/store/checkout';
 import styles from './products.module.css';
 
-const title = 'Offline CSV tools for invoices and CRM imports';
-const description = 'Check a batch of invoices or compare contacts before a CRM import. Inspect sample reports, download example files and order an offline tool from BuildZn.';
+const title = 'Form delivery, invoice and CRM import tools';
+const description = 'Check form deliveries for free, or preview offline tools for invoice batches and CRM imports. Your data stays in your browser.';
 const url = site.url + '/products';
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
@@ -18,17 +18,33 @@ export const metadata: Metadata = {
 export default function Products() {
   const schema = {
     '@context': 'https://schema.org', '@type': 'ItemList', name: title,
-    itemListElement: products.map((item, index) => ({
-      '@type': 'ListItem', position: index + 1, name: item.name, url: url + '/' + item.slug,
-    })),
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Form Delivery Check', url: site.url + '/tools/form-delivery-check' },
+      ...products.map((item, index) => ({
+        '@type': 'ListItem', position: index + 2, name: item.name, url: url + '/' + item.slug,
+      })),
+    ],
   };
   return <main id="main-content" className={'wrap ' + styles.store}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
     <header className={styles.intro}>
       <p className="kicker">BuildZn products</p>
-      <h1>Check your files <em>offline.</em></h1>
-      <p>Catch errors before an invoice review or a CRM import. Open the tool in your browser and keep your CSVs on your computer.</p>
+      <h1>Check your <em>data.</em></h1>
+      <p>Find missing inquiries, duplicate invoices and CRM import conflicts. Your records stay in your browser.</p>
     </header>
+    <section className={styles.freeTool} aria-labelledby="free-checker">
+      <div>
+        <p className="kicker">Free browser tool</p>
+        <h2 id="free-checker">Form Delivery Check</h2>
+        <p>Three submissions and three CRM entries can still hide a missing inquiry. Compare the IDs to see which ones arrived twice or never appeared.</p>
+        <Link className="btn" href="/tools/form-delivery-check">Try the free checker <span aria-hidden="true">↗</span></Link>
+      </div>
+      <div className={styles.idExample} aria-hidden="true">
+        <div>Form <span>A</span><span>B</span><span>C</span></div>
+        <div>Tracker <span>A</span><span>B</span><span>B</span></div>
+        <p>B appears twice&nbsp; · &nbsp;C is missing</p>
+      </div>
+    </section>
     <div className={styles.grid}>
       {products.map(product => <article className={styles.card} key={product.slug}>
         <div className={styles.cover}>
@@ -40,10 +56,10 @@ export default function Products() {
       </article>)}
     </div>
     <section className={styles.buying}>
-      <h2>What comes <em>with it?</em></h2>
+      <h2>Inside the <em>paid tools.</em></h2>
       <div><p>Each ZIP includes the offline browser tool, sample CSV files and a guide. Buy once for internal use at one business. No account or subscription is required.</p>
       {checkoutConfig() ? <p>Choose a tool and pay through Paddle. Once payment is confirmed, download the ZIP on the product page. Keep a backup of your copy.</p>
-        : <p>Choose a product, check its sample report and request a license. Umair will email payment instructions and send the ZIP after payment.</p>}
+        : <p>Choose a paid tool, check its sample report and request a license. Umair will email payment instructions and send the ZIP after payment.</p>}
       <p><Link className="text-link" href="/product-terms">License terms</Link> · <Link className="text-link" href="/refunds">Refunds</Link></p>
       <Link className="text-link" href="/contact?service=workflow-automation">Need a custom workflow? Talk to Umair ↗</Link></div>
     </section>

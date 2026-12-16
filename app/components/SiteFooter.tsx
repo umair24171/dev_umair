@@ -22,6 +22,7 @@ export default function SiteFooter() {
         <div>
           <b>Resources</b>
           <Link href="/blog">Insights</Link>
+          <Link href="/tools/form-delivery-check">Form Delivery Check</Link>
           <Link href="/samples">Sample documents</Link>
           <Link href="/evidence">Project evidence</Link>
         </div>

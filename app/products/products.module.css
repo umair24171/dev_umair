@@ -94,3 +94,15 @@
   .flag,.ok { padding:3px 8px }
 }
 @media(max-width:400px) { .actions :global(.btn) { width:100% } }
+
+.freeTool { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(24px,5vw,88px); align-items:center; background:var(--sky); border-radius:clamp(18px,2vw,28px); padding:clamp(24px,4vw,66px); margin-bottom:var(--space) }
+.freeTool h2 { font-size:clamp(32px,3.8vw,56px) }
+.freeTool p:first-child { margin-bottom:12px }
+.freeTool p:not(:first-child) { max-width:51ch; color:var(--muted); line-height:1.5; margin:14px 0 22px }
+.idExample { padding:clamp(18px,2.25vw,38px); border:1px solid var(--line); background:white; border-radius:18px; box-shadow:0 10px 32px #15386908 }
+.idExample div { display:grid; grid-template-columns:1.9fr repeat(3,1fr); gap:clamp(5px,.8vw,14px); align-items:center; font-weight:540; font-size:clamp(14px,1.3vw,21px) }
+.idExample div + div { margin-top:10px }
+.idExample span { display:grid; place-items:center; aspect-ratio:1; border-radius:20%; background:var(--panel); color:var(--accent) }
+.idExample div:nth-child(2) span:nth-child(n+2) { background:#fff1d4; color:#844500 }
+.freeTool .idExample p:last-child { margin:19px 0 0; font-size:clamp(13px,1.06vw,17px); text-align:center }
+@media(max-width:740px) { .freeTool { grid-template-columns:1fr } .idExample { max-width:390px; width:100%; justify-self:center } }

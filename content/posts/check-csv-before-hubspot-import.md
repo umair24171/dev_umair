@@ -49,3 +49,5 @@ An export that contains only primary email addresses can miss a contact’s seco
 For a one-off import, separate spreadsheet columns for email counts and ID lookups may be enough. The [offline comparison report](/products/crm-import-preflight#sample-report) lets you export the new candidates, review queue and full results separately. It never connects to HubSpot.
 
 After a small test import, compare the contacts HubSpot created or updated with the rows you selected. Open a matched contact and check both a field you meant to change and one you meant to leave alone. Resolve any unexpected changes before importing the rest.
+
+If the contact is present but the expected company is missing, [check the contact and company associations](/blog/hubspot-import-missing-company-associations) before uploading another batch.
