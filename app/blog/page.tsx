@@ -3,18 +3,15 @@ import Link from 'next/link';
 import ArticleIndex from './ArticleIndex';
 import { ArticleMeta } from './ArticleRow';
 import { getPublishedPosts } from '@/lib/posts';
+import { site } from '@/lib/site';
 import { articleSearchText } from '@/lib/markdown';
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
   "title": "Insights: Business automation",
   "description": "Practical fixes and implementation notes for webhooks, AI agents, document workflows and content systems. Sources, verification steps and clear boundaries.",
-  "alternates": {
-    "canonical": "https://www.buildzn.com/blog"
-  },
   "openGraph": {
     "title": "Insights: Business automation | BuildZn",
     "description": "Practical fixes and implementation notes for webhooks, AI agents, document workflows and content systems. Sources, verification steps and clear boundaries.",
-    "url": "https://www.buildzn.com/blog",
     "type": "website",
     "images": [
       {
@@ -54,6 +51,6 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ q
       <div className="jn-feature-art"><Image src="/home-studio/workflow-planning.webp" width={900} height={600}
         sizes="(max-width: 760px) 88vw, 42vw" alt="A hand drawing a workflow from field checks to a draft reply and human review on a glass board"/></div>
     </article>}
-    <ArticleIndex key={JSON.stringify([params.q, params.topic, params.page])} posts={posts}/>
+    <ArticleIndex key={JSON.stringify([params.q, params.topic, params.page])} posts={posts} blogUrl={site.url + '/blog'}/>
   </main>;
 }

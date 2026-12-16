@@ -88,6 +88,25 @@ test('mobile search finds table text on first render and paragraph text while ty
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('pagination identifies the displayed page in HTML and after navigation', async ({ page }) => {
+  const blog = 'https://www.buildzn.com/blog';
+  const canonical = page.locator('head link[rel="canonical"]');
+  const social = page.locator('head meta[property="og:url"]');
+  const pager = page.getByRole('navigation', { name: 'Article pages' });
+  const response = await page.goto('/blog?page=2&utm_source=test');
+  const head = (await response!.text()).split('</head>')[0];
+  expect(head).toContain(`rel="canonical" href="${blog}?page=2"`);
+  await expect(canonical).toHaveAttribute('href', blog + '?page=2');
+  await expect(social).toHaveAttribute('content', blog + '?page=2');
+  await pager.getByRole('link', { name: 'Previous' }).click();
+  await expect(canonical).toHaveAttribute('href', blog);
+  await pager.getByRole('link', { name: 'Next' }).click();
+  await expect(canonical).toHaveAttribute('href', blog + '?page=2');
+  await page.getByRole('searchbox').fill('CRM');
+  await expect(canonical).toHaveAttribute('href', blog);
+  await expect(social).toHaveAttribute('content', blog);
+});
+
 test('keyword results survive reload and respect topic filters on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/blog?page=2');

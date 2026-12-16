@@ -13,6 +13,12 @@ for (const route of routes) {
   const r = await fetch(base + route); const html = await r.text();
   assert.equal(r.status,200,route); assert.equal((html.match(/<h1\b/g)||[]).length,1,`Single H1: ${route}`);
   assert.ok(html.includes('id="main-content"'),route); assert.ok(html.includes('rel="canonical"'),`Canonical: ${route}`);
+  if (route === '/') {
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
+    for (const href of ['/services/workflow-automation', '/tools/meta-lead-delivery-audit']) {
+      assert.ok(main.includes(`href="${href}"`), `Homepage link: ${href}`);
+    }
+  }
   assert.ok(!/Flutter|mobile app|App Store|20\+ Apps/.test(html),`Legacy positioning: ${route}`);
   assert.ok(!html.includes('https://yourwebsite.com'),route);
 }

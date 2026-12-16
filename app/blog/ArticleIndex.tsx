@@ -8,6 +8,7 @@ import ArticleRow, { articleTopic } from './ArticleRow';
 import { matchesTerm, words } from './keywords';
 
 type SearchPost = PostMeta & { bodyText: string };
+const pageSize = 12;
 
 function indexArticle({ bodyText, ...post }: SearchPost) {
   const topic = articleTopic(post);
@@ -50,7 +51,7 @@ function resultsUrl(query: string, topic: string, page = 1) {
   return params.size ? `/blog?${params}` : '/blog';
 }
 
-export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
+export default function ArticleIndex({ posts, blogUrl }: { posts: SearchPost[]; blogUrl: string }) {
   // Back can restore a cached route from before the visitor typed their search.
   // Initialize from the current URL, including changes made with replaceState.
   const params = useSearchParams();
@@ -64,11 +65,15 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
   const topics = [...new Set([...options, 'AI', 'Automation'])];
   const [query, setQuery] = useState(() => param('q').slice(0, 200).trim());
   const [topic, setTopic] = useState(() => topics.includes(param('topic')) ? param('topic') : '');
-  const [requestedPage, setPage] = useState(() => Math.max(1, Number.parseInt(param('page'), 10) || 1));
+  const [requestedPage, setPage] = useState(() => {
+    const value = param('page');
+    return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Math.max(1, Number(value)) : 1;
+  });
   const terms = [...new Set(words(query))];
   const matches = searchArticles(index, terms, topic);
-  const pages = Math.max(1, Math.ceil(matches.length / 12));
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const page = Math.min(requestedPage, pages);
+  const canonical = page > 1 && !query.trim() && !topic ? `${blogUrl}?page=${page}` : blogUrl;
   function filter(nextQuery: string, nextTopic: string) {
     setQuery(nextQuery);
     setTopic(nextTopic);
@@ -77,6 +82,9 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
   }
   return (
     <section className="jn-library" aria-labelledby="jn-library">
+      {/* React hoists these into the head on the server and keeps them in sync with local filters. */}
+      <link rel="canonical" href={canonical}/>
+      <meta property="og:url" content={canonical}/>
       <div className="jn-controls"><h2 id="jn-library">Article index</h2>
         <form className="jn-inputs" action="/blog" method="get" role="search" onSubmit={e => e.preventDefault()}>
           <label><span className="jn-sr">Search articles</span><input name="q" type="search" maxLength={200} placeholder="Search by keyword" value={query} autoComplete="off" onChange={e => filter(e.target.value, topic)}/></label>
@@ -85,7 +93,7 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
           </select></label><noscript><button type="submit">Find notes</button></noscript>
         </form>
       </div>
-      <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post} terms={terms} query={query.trim()}/>) :
+      <div>{matches.length ? matches.slice((page - 1) * pageSize, page * pageSize).map(post => <ArticleRow key={post.slug} post={post} terms={terms} query={query.trim()}/>) :
         <div className="jn-empty"><h3>No matching articles</h3><p>Try fewer keywords or <Link href="/blog" onClick={e => {e.preventDefault(); filter('', '');}}>clear the filters</Link>.</p></div>}
       </div>
       <span className="jn-sr" aria-live="polite">{matches.length} {matches.length === 1 ? 'article' : 'articles'}</span>

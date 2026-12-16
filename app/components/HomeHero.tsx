@@ -75,6 +75,16 @@ export default function HomeHero() {
           </div>
         </article>)}
       </div>
+      <div className="workflow-links">
+        <Link href="/services/workflow-automation">
+          <span>Workflow Automation <span aria-hidden="true">→</span></span>
+          Connect your apps and automate repetitive tasks.
+        </Link>
+        <Link href="/tools/meta-lead-delivery-audit">
+          <span>Meta Lead Delivery Audit <span aria-hidden="true">→</span></span>
+          Compare Meta leads with your CRM or Google Sheets for free.
+        </Link>
+      </div>
     </section>
     <dialog ref={modal} id="sample" aria-labelledby="preview-title"
       onClick={event => {
