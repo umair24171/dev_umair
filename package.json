@@ -14,7 +14,6 @@
     "test:ops": "tsc --outDir .test-build --rootDir . --resolveJsonModule true --noEmit false --module commonjs --moduleResolution node --target es2020 --esModuleInterop true --skipLibCheck true lib/ops/core.ts lib/ops/store.ts lib/ops/auth.ts lib/ops/schedules.ts lib/ops/inquiry-mail.ts lib/ops/inquiry-receipt.ts lib/analytics.ts lib/store/checkout.ts lib/store/archives.ts && node --test scripts/commerce-analytics.test.mjs scripts/checkout.test.mjs scripts/ops.test.mjs scripts/ops-schedules.test.mjs scripts/inquiry-mail.test.mjs scripts/inquiry-receipt.test.mjs scripts/inquiry-preview.test.mjs"
   },
   "dependencies": {
-    "@formspree/react": "^3.0.0",
     "@next/third-parties": "^16.3.8",
     "@paddle/paddle-js": "1.6.6",
     "framer-motion": "^12.23.26",

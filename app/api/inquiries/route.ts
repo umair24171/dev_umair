@@ -18,7 +18,7 @@ export async function POST(request: Request) {
         slot = s.security[key] = { count: 0, until: now + 3600000 }; if (slot.count >= 10)
         throw new OpsError('Too many inquiries. Please try again later.', 429); slot.count++; return captureWithNotification(s, { ...data, sample: false, source: typeof data.source === 'string' && ['direct', 'search', 'referral', 'social', 'public-request'].includes(data.source) ? data.source : 'direct' }); });
     let ownerNotification = 'uncertain';
-    try { ownerNotification = await deliverNotification(saved.leadId); } catch { /* Inquiry is already durable; mail/storage diagnostics must not reverse acceptance. */ }
+    try { ownerNotification = await deliverNotification(saved.leadId, { allowRetry: false }); } catch { /* Inquiry is already durable; mail/storage diagnostics must not reverse acceptance. */ }
     return Response.json({ accepted: true, ownerNotification, receipt: 'on-screen' }, { headers: { 'Cache-Control': 'no-store' } });
 }
 catch (e) {

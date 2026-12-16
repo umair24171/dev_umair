@@ -32,7 +32,9 @@ The manual draft-preparation workflow remains manual-only. It cannot publish, cr
 
 ## Contact, privacy and analytics
 
-The form now stores inquiries in the encrypted private operations workspace. It keeps entered data on errors and provides direct email/WhatsApp alternatives. After durable storage, public submission attempts a fixed owner notification through the existing Formspree endpoint. Notification acceptance is tracked separately; failed/uncertain mail never reverses storage acceptance. No automatic sales reply or visitor email receipt is sent. An actual owner inbox notification was verified on October 5, 2026. See OPERATIONS.md for access, privacy, limits and activation.
+The form saves inquiries in encrypted private storage before attempting an owner alert. The Resend integration sends the record UUID and a link to the authenticated workspace. Visitor details stay in the workspace. Visitors receive an on-screen confirmation only. A failed alert leaves the saved inquiry intact.
+
+Configure `RESEND_API_KEY`, `BUILDZN_INQUIRY_FROM` and `BUILDZN_INQUIRY_TO` only on the production server. Set `OPS_INQUIRY_NOTIFICATIONS=disabled` to pause alerts without stopping intake. Keep the key and addresses out of source and browser code. Formspree is a historical archive. Its past delivery results do not verify Resend. See [owner notification setup and verification](OPERATIONS.md#inquiry-owner-notifications).
 
 Google Analytics loads only after opt-in. Custom events contain action/location categories, never form or demonstration text. Privacy settings allow withdrawal. Credentials never belong in source, URLs, content or analytics.
 
@@ -48,7 +50,7 @@ The Blog Writer has been replaced with a manual research, brief, draft and revie
 
 ## Client acquisition and sales operations
 
-See [OPERATIONS.md](OPERATIONS.md). The private `/ops` workspace connects inquiry capture, qualification, evidence review, assessments, proposals, follow-up reminders, public-request research, the existing Blog Writer, public-evidence content drafts, and observed source reporting. External sending and publication are unavailable.
+See [OPERATIONS.md](OPERATIONS.md). The private `/ops` workspace connects inquiry capture, qualification, evidence review, assessments, proposals, follow-up reminders, public-request research, the existing Blog Writer, public-evidence content drafts, and observed source reporting. The workspace cannot send outreach or publish drafts.
 
 ## Portfolio authorship and reproducible evidence
 

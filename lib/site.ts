@@ -9,7 +9,7 @@ export const site = {
   pilotPrice: null as string | null,
   discoveryFee: null as string | null,
   linkedin: 'https://www.linkedin.com/in/umair-bilal-/', github: 'https://github.com/umair24171',
-  contact: '/contact', whatsapp: 'https://wa.me/923067128817?text=Hi%20Umair%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20BuildZn.', formId: 'xykywokz',
+  contact: '/contact', whatsapp: 'https://wa.me/923067128817?text=Hi%20Umair%2C%20I%20would%20like%20to%20discuss%20a%20project%20with%20BuildZn.',
 };
 export const processSteps = [
   { title: 'Define the first release', text: 'Show me who will use it and what they need to do. We’ll agree on scope, tests, timing and price.' },

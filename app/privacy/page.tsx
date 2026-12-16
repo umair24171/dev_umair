@@ -13,13 +13,14 @@ export const metadata: Metadata = {
 };
 export default function Privacy() {
   return <StudioPage>
-    <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated December 15, 2026."/>
+    <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated December 17, 2026."/>
     <article className="st-reading st-longform">
       <h2>Who to contact</h2>
       <p>BuildZn is Umair Bilal’s independent AI product and automation studio. For privacy questions, correction or deletion requests, contact <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       <h2>Project inquiries</h2>
       <p>The inquiry form asks for your name, email, service and brief. Budget and referral details are optional. Details are saved as encrypted records in a separate private GitHub repository so I can review the request, prepare a reply and discuss potential work. Vercel hosts the authenticated workspace. I review inquiries personally and reply using the supplied email.</p>
-      <p>After storage, Formspree sends an owner notification containing a record reference and a link to the private workspace, rather than your brief or contact details. The form confirms storage and reports whether the notification service accepted the alert. It does not promise inbox delivery. Visitor email receipts are not enabled yet. No automatic sales sequence follows a submission.</p>
+      <p>After your inquiry is saved, the site can use Resend to alert me by email. The only information about your inquiry in the alert is a random record reference (UUID) and a link to my private workspace. Your name, email address and brief stay out of the alert. I have to sign in to read the record.</p>
+      <p>The confirmation on screen tells you that your inquiry was saved. It also reports whether the email service accepted the alert. Delivery to my inbox can still fail. The form sends you no automatic emails or sales messages.</p>
       <p>Do not include passwords, API keys, sensitive personal data or confidential client records. The form checks a honeypot and limits repeated submissions using a hashed IP record.</p>
       <h2>Product requests and offline tools</h2>
       <p>When you request a product, I receive your name, email, chosen product and optional note through the same inquiry system. I use those details to discuss payment and delivery. Do not include card details or business records. The downloaded tools read files locally in your browser and do not transmit them to BuildZn.</p>
@@ -27,9 +28,9 @@ export default function Privacy() {
       <p>When online checkout is available, Paddle handles your email, billing information and payment as the reseller. BuildZn can see order information to confirm payment, deliver the product and provide support. Your card details go to the payment provider. Read <a href="https://www.paddle.com/legal/privacy">Paddle’s privacy notice</a>.</p>
       <p>Starting checkout sets a required, signed cookie for that product in this browser. It contains an order reference and expires after seven days. Clearing it removes your browser’s download access. Contact me with your receipt reference if you need help.</p>
       <h2>Retained records</h2>
-      <p>GitHub retains encrypted historical versions until repository history is purged. Deletion must cover those versions as well as the current record. Formspree holds owner notification references, and older submissions may remain there or in email inboxes.</p>
-      <p>No automatic time-based deletion period was found in the inspected inquiry storage code.</p>
-      <p>You can ask me to correct or delete inquiry information I control. Some provider or transaction records may be retained by their operators. See <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree’s privacy policy</a>.</p>
+      <p>GitHub retains encrypted historical versions until repository history is purged. Deletion must cover those versions as well as the current record. The inquiry store has no automatic deletion schedule.</p>
+      <p>When alerts are enabled, Resend and my email provider may retain the alert and delivery records. Formspree was used previously. Older submissions and alert references can still exist in its archives and in email inboxes.</p>
+      <p>You can ask me to correct or delete inquiry information I control. Providers may retain their own records. See <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend’s privacy policy</a> and <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Formspree’s privacy policy</a>.</p>
       <h2>Demo inputs</h2>
       <p>The three browser workflows process text in the current page. They do not call model providers, save your input to a server or send it to connected business systems. Reloading clears the preview. Exported files remain where you save them. See <Link href="/evidence">what the site shows</Link>.</p>
       <h2>Optional analytics</h2>
