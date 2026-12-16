@@ -2,7 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ArticleIndex from './ArticleIndex';
 import { ArticleMeta } from './ArticleRow';
-import { getAllPosts } from '@/lib/posts';
+import { getPublishedPosts } from '@/lib/posts';
+import { articleSearchText } from '@/lib/markdown';
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
   "title": "Insights: Business automation",
@@ -36,7 +37,9 @@ export const metadata: Metadata = {
 
 export default async function Blog({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string; page?: string }> }) {
   const params = await searchParams;
-  const posts = getAllPosts();
+  const posts = getPublishedPosts().map(({ content, ...post }) => ({
+    ...post, bodyText: articleSearchText(content),
+  }));
   const feature = posts.find(post => post.slug === 'ai-workflow-scope-human-review') || posts[0];
 
   return <main id="main-content" className="wrap jn-index">

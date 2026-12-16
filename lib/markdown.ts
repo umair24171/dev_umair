@@ -1,4 +1,17 @@
 import { marked, Renderer } from 'marked';
+
+// Index visible words, including table cells and code, without Markdown link destinations.
+export function articleSearchText(content: string) {
+  const parts: string[] = [];
+  marked.walkTokens(marked.lexer(content), token => {
+    if ((token.type === 'text' && !token.tokens?.length) || token.type === 'code' ||
+        token.type === 'codespan' || token.type === 'escape') {
+      parts.push(token.text);
+    }
+  });
+  return parts.join(' ').replace(/\s+/g, ' ').replace(/ ([.,!?;:])(?= |$)/g, '$1').trim();
+}
+
 function escape(value: string) { return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function safeUrl(href: string) {
   try { const url = new URL(href, 'https://www.buildzn.com'); return ['https:', 'http:', 'mailto:'].includes(url.protocol) ? escape(href) : ''; } catch { return ''; }

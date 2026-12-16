@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { PostMeta } from '@/lib/posts';
@@ -10,13 +10,46 @@ function words(text: string) {
   return text.normalize('NFKD').toLowerCase().replace(/[\p{M}'’]/gu, '').match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-function matchesKeywords(text: string, terms: string[]) {
-  if (!terms.length) return true;
-  const tokens = words(text);
+type SearchPost = PostMeta & { bodyText: string };
+
+function matchesTerm(tokens: string[], term: string) {
   // Keep short searches like "AI" from matching the middle of "email".
-  return terms.every(term => tokens.some(word => term.length <= 2
+  return tokens.some(word => term.length <= 2
     ? word.startsWith(term)
-    : word.includes(term) || word + 's' === term));
+    : word.includes(term) || word + 's' === term);
+}
+
+function indexArticle({ bodyText, ...post }: SearchPost) {
+  const topic = articleTopic(post);
+  const text = [post.title, post.excerpt, topic, ...post.tags].join(' ').toLowerCase();
+  const metadata = words([text, post.slug, ...post.keywords].join(' '));
+  const body = bodyText.split(' ').map(raw => ({ raw, tokens: words(raw) }));
+  return { post, topic, text, metadata, body };
+}
+
+function searchArticles(index: ReturnType<typeof indexArticle>[], terms: string[], topic: string) {
+  const direct: PostMeta[] = [];
+  const passages: PostMeta[] = [];
+  for (const entry of index) {
+    const { post, text, metadata, body } = entry;
+    const matchTopic = !topic || topic === entry.topic ||
+      (topic === 'AI' && /\bai\b|agent|model/.test(text)) ||
+      (topic === 'Automation' && /automation|workflow|integration/.test(text));
+    if (!matchTopic) continue;
+    const remaining = terms.filter(term => !matchesTerm(metadata, term));
+    if (!remaining.length) {
+      direct.push(post);
+      continue;
+    }
+    const hits = remaining.map(term => body.findIndex(word => matchesTerm(word.tokens, term)));
+    if (hits.includes(-1)) continue;
+    const start = Math.max(0, Math.min(...hits) - 8);
+    const end = start + 28;
+    const passage = body.slice(start, end).map(word => word.raw).join(' ');
+    const excerpt = (start ? '… ' : '') + passage + (end < body.length ? ' …' : '');
+    passages.push({ ...post, excerpt });
+  }
+  return [...direct, ...passages];
 }
 
 function resultsUrl(query: string, topic: string, page = 1) {
@@ -27,7 +60,7 @@ function resultsUrl(query: string, topic: string, page = 1) {
   return params.size ? `/blog?${params}` : '/blog';
 }
 
-export default function ArticleIndex({ posts }: { posts: PostMeta[] }) {
+export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
   // Back can restore a cached route from before the visitor typed their search.
   // Initialize from the current URL, including changes made with replaceState.
   const params = useSearchParams();
@@ -35,20 +68,14 @@ export default function ArticleIndex({ posts }: { posts: PostMeta[] }) {
     const values = params.getAll(name);
     return values.length === 1 ? values[0] : '';
   }
-  const options = Array.from(new Set(posts.map(articleTopic))).sort();
+  const index = useMemo(() => posts.map(indexArticle), [posts]);
+  const options = Array.from(new Set(index.map(entry => entry.topic))).sort();
   // Preserve older links to the two broad topic collections.
   const topics = [...new Set([...options, 'AI', 'Automation'])];
   const [query, setQuery] = useState(() => param('q').slice(0, 200).trim());
   const [topic, setTopic] = useState(() => topics.includes(param('topic')) ? param('topic') : '');
   const [requestedPage, setPage] = useState(() => Math.max(1, Number.parseInt(param('page'), 10) || 1));
-  const terms = words(query);
-  const matches = posts.filter(post => {
-    const text = [post.title, post.excerpt, articleTopic(post), ...post.tags].join(' ').toLowerCase();
-    const matchTopic = !topic || topic === articleTopic(post) ||
-      (topic === 'AI' && /\bai\b|agent|model/.test(text)) ||
-      (topic === 'Automation' && /automation|workflow|integration/.test(text));
-    return matchTopic && matchesKeywords([text, post.slug, ...post.keywords].join(' '), terms);
-  });
+  const matches = searchArticles(index, words(query), topic);
   const pages = Math.max(1, Math.ceil(matches.length / 12));
   const page = Math.min(requestedPage, pages);
   function filter(nextQuery: string, nextTopic: string) {

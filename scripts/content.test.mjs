@@ -1,8 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { getAllPosts, getPostBySlug } from '../.test-build/lib/posts.js';
-import { renderMarkdown } from '../.test-build/lib/markdown.js';
+import { getAllPosts, getPostBySlug, getPublishedPosts } from '../.test-build/lib/posts.js';
+import { articleSearchText, renderMarkdown } from '../.test-build/lib/markdown.js';
+
+test('search sees only published article bodies and keeps the posts API metadata-only', () => {
+  const posts = getAllPosts();
+  const published = getPublishedPosts();
+  assert.deepEqual(published.map(p => p.slug), posts.map(p => p.slug));
+  assert.ok(posts.every(p => !('content' in p) && !('bodyText' in p)));
+  for (const post of published) assert.ok(articleSearchText(post.content).length > 0, post.slug);
+});
+
+test('article search includes nested link labels, table cells and code without hidden URLs', () => {
+  const text = articleSearchText([
+    '## Example heading', '', '- **Check** [delivery status](https://example.invalid/hidden-target)', '',
+    '| Event |', '| --- |', '| Reconciliation |', '', 'Use `referenceId`.', '', '```js', 'const sampleCode = 1;', '```',
+  ].join('\n'));
+  for (const term of ['Example heading', 'Check', 'delivery status', 'Reconciliation', 'Use referenceId.', 'sampleCode']) {
+    assert.ok(text.includes(term), term);
+  }
+  assert.doesNotMatch(text, /hidden-target|example\.invalid/);
+});
 
 test('quarantined articles and redirected duplicates are not public', () => {
   const slugs = getAllPosts().map(p => p.slug);

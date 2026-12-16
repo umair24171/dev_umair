@@ -21,9 +21,17 @@ export function getPostBySlug(slug: string): Post | null {
   const clean = content.replace(/https:\/\/(?:your-calendly-link\.com|yourwebsite\.com\/contact|example\.com\/book-umair-call)\/?/g, `${site.url}/#contact`).replace(/^# (.+)$/gm, '## $1');
   return { slug, title: String(data.title || 'Engineering note'), excerpt: String(data.excerpt || ''), date, updated: data.updated ? String(data.updated) : undefined, tags: Array.isArray(data.tags) ? data.tags : [], keywords: Array.isArray(data.keywords) ? data.keywords : [], readTime: `${Math.max(1, Math.ceil(clean.split(/\s+/).length / 220))} min read`, coverGradient: data.coverGradient, reviewed: data.reviewed === true, content: clean };
 }
-export function getAllPosts(): PostMeta[] {
+export function getPublishedPosts(): Post[] {
   if (!fs.existsSync(POSTS_DIR)) return [];
-  return fs.readdirSync(POSTS_DIR).filter(f => /\.mdx?$/.test(f)).map(file => getPostBySlug(file.replace(/\.mdx?$/, ''))).filter((p): p is Post => p !== null).map(post => ({ slug: post.slug, title: post.title, excerpt: post.excerpt, date: post.date, updated: post.updated, tags: post.tags, keywords: post.keywords, readTime: post.readTime, reviewed: post.reviewed })).sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+  return fs.readdirSync(POSTS_DIR)
+    .filter(f => /\.mdx?$/.test(f))
+    .map(file => getPostBySlug(file.replace(/\.mdx?$/, '')))
+    .filter((p): p is Post => p !== null)
+    .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+}
+export function getAllPosts(): PostMeta[] {
+  return getPublishedPosts().map(({ slug, title, excerpt, date, updated, tags, keywords, readTime, reviewed }) =>
+    ({ slug, title, excerpt, date, updated, tags, keywords, readTime, reviewed }));
 }
 export function getRelatedPosts(slug: string, tags: string[], limit = 3): PostMeta[] {
   return getAllPosts().filter(p => p.slug !== slug).map(p => ({ ...p, score: p.tags.filter(t => tags.includes(t)).length })).filter(p => p.score > 0).sort((a,b) => b.score - a.score || Date.parse(b.date) - Date.parse(a.date)).slice(0,limit);

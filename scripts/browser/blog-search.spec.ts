@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('buildzn-analytics-consent', 'declined'));
 });
 
-test('article search combines words in any order across titles and keywords', async ({ page }) => {
+test('article search combines words in any order across metadata and article text', async ({ page }) => {
   await page.goto('/blog');
   const search = page.getByRole('searchbox');
   const results = page.getByRole('region', { name: 'Article index' });
@@ -20,11 +20,20 @@ test('article search combines words in any order across titles and keywords', as
     ['CRM missing leads', lead],
     ['automation-repair n8n', lead],
     ['duplicate excel invoices', '/blog/find-duplicate-invoices-in-excel'],
+    ['queued anonymized', lead],
+    // "zero" is a metadata keyword and "queued" occurs only in the article.
+    ['queued zero', lead],
+    ['zero queued', lead],
+    ['UPPER(TRIM(A2))', '/blog/find-duplicate-invoices-in-excel'],
   ];
   for (const [query, path] of queries) {
     await search.fill(query);
     await expect(results.locator(`a[href="${path}"]`), query).toBeVisible();
   }
+  await search.fill('n8n success');
+  await expect(results.locator('.jn-row a').first()).toHaveAttribute('href', lead);
+  await search.fill('requestId');
+  await expect(results.locator('.jn-row p').first()).toContainText('requestId');
   await search.fill('AI');
   await search.press('Enter');
   await expect(results.locator('a[href="/blog/agent-kill-boundary"]')).toBeVisible();
@@ -34,6 +43,21 @@ test('article search combines words in any order across titles and keywords', as
   await search.clear();
   await expect(page).toHaveURL('/blog');
   await expect(results.locator(`a[href="${lead}"]`)).toBeVisible();
+});
+
+test('mobile search finds table text on first render and paragraph text while typing', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const response = await page.goto('/blog?q=observation+800&topic=CRM');
+  expect(await response?.text()).toContain(`href="${company}"`);
+  const results = page.getByRole('region', { name: 'Article index' });
+  await expect(results.locator(`a[href="${company}"]`)).toBeVisible();
+  await expect(results.locator('.jn-row p').first()).toContainText('800');
+  await page.getByRole('searchbox').fill('queued anonymized');
+  await expect(results.locator(`a[href="${lead}"]`)).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Filter by topic' }).selectOption('Integrations');
+  await expect(results.locator(`a[href="${lead}"]`)).toBeVisible();
+  await expect(page).toHaveURL('/blog?q=queued+anonymized&topic=Integrations');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('keyword results survive reload and respect topic filters on mobile', async ({ page }) => {
