@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { keywordParts, words } from '../keywords';
 
@@ -28,12 +28,19 @@ function markText(root: Element, terms: string[], restore: Array<() => void>) {
 }
 
 export default function ArticleHighlights() {
-  const ref = useRef<HTMLSpanElement>(null);
   const params = useSearchParams();
   const query = params.getAll('q').length === 1 ? params.get('q') : null;
+  return query ? <MatchNavigator key={query} query={query}/> : null;
+}
+
+function MatchNavigator({ query }: { query: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [matches, setMatches] = useState<HTMLElement[]>([]);
+  const [index, setIndex] = useState(0);
+  const navigated = useRef(false);
   useEffect(() => {
     const article = ref.current?.closest('article');
-    if (!article || !query) return;
+    if (!article) return;
     const terms = [...new Set(words(query.slice(0, 200)))];
     if (!terms.length) return;
 
@@ -41,11 +48,13 @@ export default function ArticleHighlights() {
     for (const root of article.querySelectorAll('h1, .jn-deck, .jn-body')) {
       markText(root, terms, restore);
     }
-    // Prefer the actual passage over a repeated title or summary. Let explicit
-    // section links win, and let Next finish its own route scroll first.
-    const first = article.querySelector('.jn-body mark') ?? article.querySelector('mark');
+    // Keep the first passage as match 1, then wrap through the title and deck.
+    // Wait for Next's route scroll before positioning the reader.
     const frame = requestAnimationFrame(() => {
-      if (!window.location.hash) first?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      setMatches([
+        ...article.querySelectorAll<HTMLElement>('.jn-body mark'),
+        ...article.querySelectorAll<HTMLElement>('h1 mark, .jn-deck mark'),
+      ]);
     });
     return () => {
       cancelAnimationFrame(frame);
@@ -53,5 +62,35 @@ export default function ArticleHighlights() {
     };
   }, [query]);
 
-  return <span ref={ref} hidden />;
+  const current = matches[index];
+  useLayoutEffect(() => {
+    if (!current) return;
+    current.setAttribute('aria-current', 'true');
+    if (navigated.current || !window.location.hash) {
+      current.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    }
+    return () => current.removeAttribute('aria-current');
+  }, [current]);
+
+  function move(direction: number) {
+    navigated.current = true;
+    setIndex(previous => (previous + direction + matches.length) % matches.length);
+  }
+
+  return <nav ref={ref} className="jn-matches" aria-label="Search matches" hidden={!matches.length}>
+    <span role="status" aria-atomic="true">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>
+      </svg>
+      <span><span className="jn-match-label">Match </span>{index + 1} of {matches.length}</span>
+    </span>
+    <button type="button" aria-label="Previous match" disabled={matches.length < 2} onClick={() => move(-1)}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m3 10 5-5 5 5"/></svg>
+      Previous
+    </button>
+    <button type="button" aria-label="Next match" disabled={matches.length < 2} onClick={() => move(1)}>
+      Next
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
+  </nav>;
 }

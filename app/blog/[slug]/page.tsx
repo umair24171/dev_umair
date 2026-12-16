@@ -40,6 +40,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
   return <main id="main-content" className="wrap jn-reader">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}/>
     <article>
+      <Suspense fallback={null}><ArticleHighlights/></Suspense>
       <header className="jn-reader-head">
         <div className="jn-context"><PageContext path={`/blog/${slug}`} name={post.title} parent={{ name: 'All insights', path: '/blog' }}/></div>
         <ArticleMeta post={post}/><h1>{post.title}</h1><p className="jn-deck">{post.excerpt}</p>
@@ -54,7 +55,6 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         </aside>}
         <div className="jn-body" dangerouslySetInnerHTML={{ __html: html }}/>
       </div>
-      <Suspense fallback={null}><ArticleHighlights/></Suspense>
     </article>
     {related.length > 0 && <section className="jn-library" aria-labelledby="jn-related">
       <h2 id="jn-related">Related notes</h2>{related.map(item => <ArticleRow key={item.slug} post={item}/>)}
