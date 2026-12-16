@@ -61,3 +61,19 @@ test('keyword results survive reload and respect topic filters on mobile', async
   await expect(topic).toHaveValue('');
   await expect(result).toBeVisible();
 });
+
+test('Back restores the search and topic used to open an article', async ({ page }) => {
+  await page.goto('/blog?q=n8n');
+  const search = page.getByRole('searchbox');
+  const topic = page.getByRole('combobox', { name: 'Filter by topic' });
+  await search.fill('associations company');
+  await topic.selectOption('CRM');
+  await page.locator(`.jn-library a[href="${company}"]`).click();
+  await expect(page).toHaveURL(company);
+  await page.goBack();
+  await expect(page).toHaveURL('/blog?q=associations+company&topic=CRM');
+  await expect(search).toHaveValue('associations company');
+  await expect(topic).toHaveValue('CRM');
+  await expect(page.locator(`.jn-library a[href="${company}"]`)).toBeVisible();
+  await expect(page.locator(`.jn-library a[href="${lead}"]`)).toHaveCount(0);
+});

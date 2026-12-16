@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type { PostMeta } from '@/lib/posts';
 import ArticleRow, { articleTopic } from './ArticleRow';
 
@@ -26,15 +27,20 @@ function resultsUrl(query: string, topic: string, page = 1) {
   return params.size ? `/blog?${params}` : '/blog';
 }
 
-export default function ArticleIndex({ posts, initialQuery, initialTopic, initialPage }: {
-  posts: PostMeta[]; initialQuery: string; initialTopic: string; initialPage: number;
-}) {
+export default function ArticleIndex({ posts }: { posts: PostMeta[] }) {
+  // Back can restore a cached route from before the visitor typed their search.
+  // Initialize from the current URL, including changes made with replaceState.
+  const params = useSearchParams();
+  function param(name: string) {
+    const values = params.getAll(name);
+    return values.length === 1 ? values[0] : '';
+  }
   const options = Array.from(new Set(posts.map(articleTopic))).sort();
   // Preserve older links to the two broad topic collections.
   const topics = [...new Set([...options, 'AI', 'Automation'])];
-  const [query, setQuery] = useState(initialQuery);
-  const [topic, setTopic] = useState(topics.includes(initialTopic) ? initialTopic : '');
-  const [requestedPage, setPage] = useState(initialPage);
+  const [query, setQuery] = useState(() => param('q').slice(0, 200).trim());
+  const [topic, setTopic] = useState(() => topics.includes(param('topic')) ? param('topic') : '');
+  const [requestedPage, setPage] = useState(() => Math.max(1, Number.parseInt(param('page'), 10) || 1));
   const terms = words(query);
   const matches = posts.filter(post => {
     const text = [post.title, post.excerpt, articleTopic(post), ...post.tags].join(' ').toLowerCase();

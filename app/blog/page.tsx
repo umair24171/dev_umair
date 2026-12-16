@@ -36,9 +36,6 @@ export const metadata: Metadata = {
 
 export default async function Blog({ searchParams }: { searchParams: Promise<{ q?: string; topic?: string; page?: string }> }) {
   const params = await searchParams;
-  const query = typeof params.q === 'string' ? params.q.slice(0, 200).trim() : '';
-  const topic = typeof params.topic === 'string' ? params.topic : '';
-  const page = Math.max(1, Number.parseInt(params.page || '1', 10) || 1);
   const posts = getAllPosts();
   const feature = posts.find(post => post.slug === 'ai-workflow-scope-human-review') || posts[0];
 
@@ -54,6 +51,6 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ q
       <div className="jn-feature-art"><Image src="/home-studio/workflow-planning.webp" width={900} height={600}
         sizes="(max-width: 760px) 88vw, 42vw" alt="A hand drawing a workflow from field checks to a draft reply and human review on a glass board"/></div>
     </article>}
-    <ArticleIndex key={JSON.stringify([query, topic, page])} posts={posts} initialQuery={query} initialTopic={topic} initialPage={page}/>
+    <ArticleIndex key={JSON.stringify([params.q, params.topic, params.page])} posts={posts}/>
   </main>;
 }
