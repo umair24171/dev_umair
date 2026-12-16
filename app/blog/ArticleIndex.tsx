@@ -5,6 +5,19 @@ import Link from 'next/link';
 import type { PostMeta } from '@/lib/posts';
 import ArticleRow, { articleTopic } from './ArticleRow';
 
+function words(text: string) {
+  return text.normalize('NFKD').toLowerCase().replace(/[\p{M}'’]/gu, '').match(/[\p{L}\p{N}]+/gu) ?? [];
+}
+
+function matchesKeywords(text: string, terms: string[]) {
+  if (!terms.length) return true;
+  const tokens = words(text);
+  // Keep short searches like "AI" from matching the middle of "email".
+  return terms.every(term => tokens.some(word => term.length <= 2
+    ? word.startsWith(term)
+    : word.includes(term) || word + 's' === term));
+}
+
 function resultsUrl(query: string, topic: string, page = 1) {
   const params = new URLSearchParams();
   if (query.trim()) params.set('q', query.trim());
@@ -22,12 +35,13 @@ export default function ArticleIndex({ posts, initialQuery, initialTopic, initia
   const [query, setQuery] = useState(initialQuery);
   const [topic, setTopic] = useState(topics.includes(initialTopic) ? initialTopic : '');
   const [requestedPage, setPage] = useState(initialPage);
+  const terms = words(query);
   const matches = posts.filter(post => {
     const text = [post.title, post.excerpt, articleTopic(post), ...post.tags].join(' ').toLowerCase();
     const matchTopic = !topic || topic === articleTopic(post) ||
       (topic === 'AI' && /\bai\b|agent|model/.test(text)) ||
       (topic === 'Automation' && /automation|workflow|integration/.test(text));
-    return matchTopic && text.includes(query.toLowerCase().trim());
+    return matchTopic && matchesKeywords([text, post.slug, ...post.keywords].join(' '), terms);
   });
   const pages = Math.max(1, Math.ceil(matches.length / 12));
   const page = Math.min(requestedPage, pages);
@@ -40,15 +54,15 @@ export default function ArticleIndex({ posts, initialQuery, initialTopic, initia
   return (
     <section className="jn-library" aria-labelledby="jn-library">
       <div className="jn-controls"><h2 id="jn-library">Article index</h2>
-        <form className="jn-inputs" action="/blog" method="get" role="search">
-          <label><span className="jn-sr">Search articles</span><input name="q" type="search" maxLength={200} placeholder="Search articles" value={query} autoComplete="off" onChange={e => filter(e.target.value, topic)}/></label>
+        <form className="jn-inputs" action="/blog" method="get" role="search" onSubmit={e => e.preventDefault()}>
+          <label><span className="jn-sr">Search articles</span><input name="q" type="search" maxLength={200} placeholder="Search by keyword" value={query} autoComplete="off" onChange={e => filter(e.target.value, topic)}/></label>
           <label><span className="jn-sr">Filter by topic</span><select name="topic" value={topic} onChange={e => filter(query, e.target.value)}>
             <option value="">All topics</option>{topics.map(item => <option key={item}>{item}</option>)}
           </select></label><noscript><button type="submit">Find notes</button></noscript>
         </form>
       </div>
       <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post}/>) :
-        <div className="jn-empty"><h3>No matching articles</h3><p>Try another term or <Link href="/blog" onClick={e => {e.preventDefault(); filter('', '');}}>clear the filters</Link>.</p></div>}
+        <div className="jn-empty"><h3>No matching articles</h3><p>Try fewer keywords or <Link href="/blog" onClick={e => {e.preventDefault(); filter('', '');}}>clear the filters</Link>.</p></div>}
       </div>
       <span className="jn-sr" aria-live="polite">{matches.length} {matches.length === 1 ? 'article' : 'articles'}</span>
       {pages > 1 && <nav className="jn-pagination" aria-label="Article pages">
