@@ -35,10 +35,21 @@ test('quarantined articles and redirected duplicates are not public', () => {
     'agent-kill-boundary', 'ai-blog-writer-duplicate-topics', 'ai-workflow-scope-human-review',
     'automation-operating-costs', 'automation-validation-before-export', 'check-csv-before-hubspot-import',
     'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'hubspot-import-missing-company-associations',
-    'invoice-total-does-not-match-csv', 'n8n-success-missing-lead',
+    'invoice-total-does-not-match-csv', 'meta-leads-not-showing-in-crm', 'meta-leads-not-showing-in-google-sheets',
+    'n8n-success-missing-lead',
     'n8n-webhook-not-working',
   ]);
 });
+test('both Meta lead guides link to each other, the free audit and the $99 investigation', () => {
+  const guides = ['meta-leads-not-showing-in-crm', 'meta-leads-not-showing-in-google-sheets'];
+  for (const [i, slug] of guides.entries()) {
+    const html = renderMarkdown(getPostBySlug(slug).content);
+    assert.ok(html.includes('href="/blog/' + guides[1 - i] + '"'), slug);
+    assert.ok(html.includes('href="/tools/meta-lead-delivery-audit"'), slug);
+    assert.ok(html.includes('href="/tools/meta-lead-delivery-audit#investigation">$99 investigation</a>'), slug);
+  }
+});
+
 test('drafts, invalid dates and traversal paths cannot be served', () => {
   const file = 'content/posts/editorial-test-fixture.md';
   try {
