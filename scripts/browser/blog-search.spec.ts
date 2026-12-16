@@ -181,9 +181,43 @@ for (const width of [1440, 390]) {
     await expect(count).toContainText('1 of 1');
     await expect(previous).toBeDisabled();
     await expect(next).toBeDisabled();
-    await page.goto(lead);
+    await navigation.getByRole('button', { name: 'Clear highlights' }).click();
+    await expect(page).toHaveURL(lead);
     await expect(page.locator('article mark')).toHaveCount(0);
     await expect(navigation).toHaveCount(0);
     expect(await body.textContent()).toBe(original);
   });
+
+  test(`clearing highlights keeps the passage in place at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    const source = '/blog?q=missing+trigger&topic=Integrations';
+    await page.goto(source);
+    await page.locator(`.jn-row a[href^="${lead}?"]`).click();
+    const clear = page.getByRole('button', { name: 'Clear highlights' });
+    await expect(clear).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const passage = page.locator('.jn-body h2').last();
+    await passage.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('article mark[aria-current="true"]')).not.toBeInViewport();
+    const top = () => passage.evaluate(el => el.getBoundingClientRect().top);
+    const before = await top();
+    if (width === 1440) await clear.press('Enter');
+    else await clear.click();
+    await expect(page).toHaveURL(lead);
+    await expect(page.locator('article mark, .jn-matches')).toHaveCount(0);
+    expect(Math.abs(await top() - before)).toBeLessThanOrEqual(1);
+    await page.goBack();
+    await expect(page).toHaveURL(source);
+    await expect(page.getByRole('searchbox')).toHaveValue('missing trigger');
+    await expect(page.getByRole('combobox', { name: 'Filter by topic' })).toHaveValue('Integrations');
+  });
 }
+
+test('clearing removes only the search query and survives a reload', async ({ page }) => {
+  await page.goto(lead + '?q=alert&from=blog#jn-section-1');
+  await page.getByRole('button', { name: 'Clear highlights' }).click();
+  await expect(page).toHaveURL(lead + '?from=blog#jn-section-1');
+  await page.reload();
+  await expect(page.locator('#jn-section-1')).toBeInViewport();
+  await expect(page.locator('article mark, .jn-matches')).toHaveCount(0);
+});

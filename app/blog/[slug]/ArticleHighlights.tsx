@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { keywordParts, words } from '../keywords';
 
@@ -30,15 +30,39 @@ function markText(root: Element, terms: string[], restore: Array<() => void>) {
 export default function ArticleHighlights() {
   const params = useSearchParams();
   const query = params.getAll('q').length === 1 ? params.get('q') : null;
-  return query ? <MatchNavigator key={query} query={query}/> : null;
+  const position = useRef<{ block: Element; top: number } | null>(null);
+
+  function clearHighlights(event: React.MouseEvent<HTMLButtonElement>) {
+    // The reader may have scrolled far from the active match.
+    const article = event.currentTarget.closest('article');
+    if (article) {
+      const blocks = article.querySelectorAll('h1, .jn-deck, .jn-body > *');
+      const block = Array.from(blocks).find(el => el.getBoundingClientRect().bottom >= window.innerHeight / 2)
+        ?? blocks[blocks.length - 1];
+      if (block) position.current = { block, top: block.getBoundingClientRect().top };
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  }
+
+  useLayoutEffect(() => {
+    if (query || !position.current) return;
+    // Compensate before paint for any shift left after browser scroll anchoring.
+    const { block, top } = position.current;
+    position.current = null;
+    window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: 'instant' });
+  }, [query]);
+
+  return query ? <MatchNavigator key={query} query={query} onClear={clearHighlights}/> : null;
 }
 
-function MatchNavigator({ query }: { query: string }) {
+function MatchNavigator({ query, onClear }: { query: string; onClear: React.MouseEventHandler<HTMLButtonElement> }) {
   const ref = useRef<HTMLElement>(null);
   const [matches, setMatches] = useState<HTMLElement[]>([]);
   const [index, setIndex] = useState(0);
   const navigated = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const article = ref.current?.closest('article');
     if (!article) return;
     const terms = [...new Set(words(query.slice(0, 200)))];
@@ -91,6 +115,10 @@ function MatchNavigator({ query }: { query: string }) {
     <button type="button" aria-label="Next match" disabled={matches.length < 2} onClick={() => move(1)}>
       Next
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
+    <button type="button" className="jn-clear" aria-label="Clear highlights" onClick={onClear}>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+      <span>Clear<span className="jn-match-label"> highlights</span></span>
     </button>
   </nav>;
 }

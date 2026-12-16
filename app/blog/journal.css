@@ -174,7 +174,8 @@
   position: sticky;
   top: 0;
   z-index: 3;
-  padding: .65rem 0;
+  /* Keep focused buttons inside the page's 16px scroll padding. */
+  padding: 16px 0;
   background: white;
   border-bottom: 1px solid var(--jn-rule);
   font-size: .94rem;
@@ -190,6 +191,7 @@
 .jn-matches [role="status"] svg { color: var(--jn-blue); }
 .jn-matches button {
   justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   padding: .6rem 1rem;
   color: #103ebd;
@@ -197,18 +199,22 @@
   border: 1px solid #c7dbfb;
   border-radius: .65rem;
 }
+.jn-matches .jn-clear { background: white; color: var(--jn-ink); border-color: var(--jn-rule); }
 .jn-matches button:enabled:is(:hover, :active) { background: #dbeaff; border-color: #90b6ff; }
 .jn-matches button:disabled { background: #f6f8fb; border-color: var(--jn-rule); color: #65738a; }
 .jn-reader article:has(.jn-matches:not([hidden])) :is(a, [tabindex]) { scroll-margin-top: 5rem; }
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .jn-matches:not([hidden]) { font-size: .875rem; gap: .375rem; }
   .jn-matches [role="status"], .jn-matches button { gap: .3rem; }
-  .jn-matches button { padding: .5rem .65rem; }
+  .jn-matches button { padding: .5rem .55rem; }
   .jn-match-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (max-width: 359px) {
-  .jn-matches button { padding-inline: .5rem; }
+@media (max-width: 440px) {
   .jn-matches [role="status"] svg { display: none; }
+}
+@media (max-width: 379px) {
+  .jn-matches button { padding-inline: .45rem; }
+  .jn-matches button svg { display: none; }
 }
 @media (forced-colors: active) {
   .jn-row mark, .jn-reader article mark { background: Highlight; color: HighlightText; box-shadow: none; }
