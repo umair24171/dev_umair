@@ -4,7 +4,8 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { analyticsParameters, commerceParameters, isCommerceEvent, sendPurchaseOnce, type CommerceEvent } from '@/lib/analytics';
 const key = 'buildzn-analytics-consent';
-let memoryChoice = 'pending';
+// A local design preview starts with analytics off and stores no preference.
+let memoryChoice = process.env.NEXT_PUBLIC_STUDIO_LOCAL_DEMO === '1' ? 'declined' : 'pending';
 function getConsent() {
   try { const value = localStorage.getItem(key); return value === 'accepted' || value === 'declined' ? value : memoryChoice; } catch { return memoryChoice; }
 }

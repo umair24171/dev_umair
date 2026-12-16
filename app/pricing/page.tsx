@@ -1,27 +1,53 @@
-import { StudioPage, StudioIntro, StudioPhoto } from '@/app/components/StudioPage';
+import { StudioPage, StudioIntro } from '@/app/components/StudioPage';
 import type { Metadata } from 'next';
 import FirstEngagement from '../components/FirstEngagement';
 import Link from 'next/link';
 import { site } from '@/lib/site';
 
-const title = 'Automation pricing and scope';
-const description = 'Scope a focused inquiry pilot, review deliverables and acceptance checks, and separate the build fee from provider costs.';
+import styles from './budgets.module.css';
+
+const budgets = [
+  { heading: 'Project estimates', entries: [
+    ['AI consultation', '$99–$249', 'ai-product-development'],
+    ['Prototype', '$299–$699', 'ai-mvp-development'],
+    ['AI MVP development', '$1,000–$3,000', 'ai-mvp-development'],
+    ['AI product development', '$3,000–$10,000+', 'ai-product-development'],
+    ['AI product rescue', '$499–$2,500', 'ai-product-rescue'],
+  ] },
+  { heading: 'Monthly estimates', entries: [
+    ['Maintenance & support', '$199–$799', 'maintenance-support'],
+    ['Development partnership', '$1,500–$4,000', 'ai-product-development#agency'],
+  ] },
+];
+const title = 'AI product and automation pricing';
+const description = 'Estimate a budget for an AI prototype, MVP, full release or monthly support. Review an example automation project and see which costs are separate.';
 export const metadata: Metadata = {
   title, description, alternates: { canonical: site.url + '/pricing' },
-  openGraph: { title, description, url: site.url + '/pricing', images: [{ url: '/pricing/opengraph-image', width: 1200, height: 630, alt: 'BuildZn automation pricing and scope' }] },
+  openGraph: { title, description, url: site.url + '/pricing', images: [{ url: '/pricing/opengraph-image', width: 1200, height: 630, alt: 'BuildZn AI product and automation pricing' }] },
   twitter: { card: 'summary_large_image', title, description, images: ['/pricing/opengraph-image'] },
 };
 export default function Pricing() {
   return <StudioPage>
-    <div className="st-split st-opening">
-      <StudioIntro label="Pricing & scope" title={<>Pricing for <em>your workflow.</em></>} summary="I quote a build after reviewing the task, your tools and the examples it needs to pass."/>
-      <StudioPhoto src="/home-studio/field-mapping.webp" alt="Source and destination fields mapped on a clipboard." title="Scope study" caption="Field ownership"/>
+    <div className={styles.opening}>
+      <StudioIntro label="Pricing & scope" title={<>Plan your <em>budget.</em></>} summary="Use these ranges to plan a project. I’ll review what you need, then send a written quote with deliverables, dates and costs.">
+        <div className="st-actions">
+          <Link href="/contact" className="btn">Request an estimate</Link>
+          <Link href="#inquiry-pilot" className="btn secondary">Automation pilot</Link>
+        </div>
+      </StudioIntro>
+      <section className={styles.rows} aria-label="Example budgets in US dollars">
+        {budgets.map(group => <div key={group.heading}>
+          <h2>{group.heading}</h2>
+          {group.entries.map(([name, price, slug]) => <Link key={name} href={'/services/' + slug}>{name} <span>{price}</span></Link>)}
+        </div>)}
+        <p>Estimates in USD. Hosting, model usage and third-party subscriptions are separate. I quote agents, integrations and workflow automation after reviewing your systems.</p>
+      </section>
     </div>
     <FirstEngagement/>
     <article className="st-reading st-longform">
       <h2>Need a ready-made tool?</h2>
       <p>For recurring CSV checks, <Link href="/products">browse the offline tools</Link>. Each has a one-time price and a sample report you can inspect before ordering.</p>
-      <h2>Start with discovery</h2><p>Share one workflow, its current steps, representative inputs, connected tools and the person responsible for exceptions. If an investigation is needed, its deliverables and fee are agreed before it begins. Discovery can lead to a build, a repair or a recommendation to keep the task manual.</p>
+      <h2>Start with discovery</h2><p>A consultation helps narrow down the first release. A prototype lets you explore an idea with sample data. An MVP puts one working feature in front of early users. If you already have code, I can review it before recommending a repair or a rebuild.</p>
       <h2>What determines the build scope</h2><ul>
         <li>The number of systems and the API access available on your plans.</li>
         <li>Data quality, volume, validation and duplicate handling.</li>
@@ -34,10 +60,10 @@ export default function Pricing() {
       <h2>Data and account access</h2><p>I agree the data, providers, permissions and review points before implementation. <Link href="/security">Read how I handle data and access</Link> before sharing business records.</p>
       <h2>Repair and ongoing support</h2>
       <p><Link href="/services/automation-repair">Automation repair</Link> starts with logs and a reproducible failure. I may quote the investigation and the fix separately. The proposal defines any included defect-support period.</p>
-      <p>For recurring checks, see <Link href="/services/automation-repair#monthly-maintenance">monthly maintenance</Link>. We agree on monitoring, incident response and included fixes separately from the original build. New features require their own scope.</p>
+      <p>For help after launch, compare <Link href="/services/maintenance-support">product support</Link> with <Link href="/services/automation-repair#monthly-maintenance">monthly workflow checks</Link>. We agree on monitoring, incident response and included fixes separately from the original build. New features require their own scope.</p>
       <h2>Measure usefulness without guaranteed savings</h2><p>Choose a baseline and an evaluation method together. Handling time, error rates, review effort and provider costs can help assess a workflow. I do not promise guaranteed income, cost savings or universal AI accuracy.</p>
       <p><Link href="/evidence">See what the portfolio evidence shows</Link>.</p>
-      <Link href="/contact" className="btn">Share your workflow</Link>
+      <Link href="/contact" className="btn">Discuss a project</Link>
     </article>
   </StudioPage>;
 }

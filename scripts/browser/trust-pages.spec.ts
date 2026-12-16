@@ -108,7 +108,7 @@ test('homepage demos are keyboard accessible, responsive and local with reduced 
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   const hero = page.locator('.sky');
-  await expect(hero.getByRole('heading', { level: 1 })).toContainText('Put busywork');
+  await expect(hero.getByRole('heading', { level: 1 })).toContainText('AI products that');
   await expect(hero.locator('.sky-scene')).toHaveCSS('animation-name', 'none');
   for (const width of [320, 360, 375, 390, 414, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -134,9 +134,9 @@ test('homepage demos are keyboard accessible, responsive and local with reduced 
     await expect(trigger).toBeFocused();
   }
   expect(backgroundRequests).toEqual([]);
-  await hero.getByRole('link', { name: 'Explore work' }).focus();
+  await hero.getByRole('link', { name: 'Explore services' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(new RegExp('/work$'));
+  await expect(page).toHaveURL(new RegExp('/services$'));
 });
 
 test('unconfigured contact and commercial details stay out of public pages', async ({ page }) => {

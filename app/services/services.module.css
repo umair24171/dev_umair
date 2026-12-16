@@ -1,0 +1,72 @@
+.opening, .group {
+  display:grid;
+  grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+  gap:clamp(30px,6vw,98px);
+}
+.opening { align-items:center; grid-template-columns:1.1fr 1fr; padding-bottom:clamp(44px,6.6vw,105px) }
+.opening h1 { font-size:clamp(56px,6vw,96px); line-height:1; letter-spacing:-.061em }
+.opening em, .detail em { color:var(--accent); font-family:var(--serif); font-size:1.16em; font-weight:400; letter-spacing:-.035em; line-height:1 }
+.opening > div + div > p { font-size:clamp(18px,1.6vw,24px); color:var(--muted); letter-spacing:-.025em; max-width:37ch }
+.group { border-top:1px solid #bdd0ea; padding-block:clamp(36px,4.2vw,70px); grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr) }
+.groupLabel { align-self:start; position:sticky; top:32px }
+.groupLabel > span { width:clamp(96px,9.5vw,150px); border-radius:22%; margin-bottom:20px }
+.group h2 { font-size:clamp(35px,3.6vw,56px); font-weight:540 }
+.row { display:flex; align-items:center; justify-content:space-between; gap:22px; padding:clamp(22px,2vw,34px) 0; }
+.row:first-child { padding-top:2px }
+.row:last-child { padding-bottom:0 }
+.row + .row,.aside,.faq details + details { border-top:1px solid var(--line) }
+.row h3:first-child { font-size:clamp(24px,2.23vw,37px); font-weight:530; line-height:1.14; margin-bottom:10px; transition:color .2s }
+.row p,.aside,.faq p { max-width:56ch; color:var(--muted); line-height:1.55; letter-spacing:-.015em; font-size:clamp(16px,1.25vw,19px) }
+.arrow { display:grid; place-items:center; border-radius:50%; background:var(--sky); width:44px; height:44px; color:var(--accent); flex-shrink:0; transition:color .22s,background .22s }
+.arrow svg { width:21px; height:21px }
+.row:hover h3,.faq summary:hover { color:var(--accent) }
+.row:hover .arrow { background:var(--accent); color:white }
+.aside { max-width:100%; padding-top:23px }
+.faq details { padding-block:20px }
+.faq details:first-child { padding-top:0 }
+.faq summary { display:flex; gap:14px; align-items:center; justify-content:space-between; font-size:clamp(19px,1.7vw,27px); line-height:1.25; font-weight:510; letter-spacing:-.028em; list-style:none }
+.faq summary::-webkit-details-marker { display:none }
+.faq summary::after { content:"+"; color:var(--accent); font-size:1.3em; font-weight:400 }
+.faq details[open] summary::after { content:"−" }
+.faq p { margin:15px 0 10px }
+.detail { margin-top:clamp(32px,4.3vw,67px) }
+.sequence {
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 76% 18%,#bed8ff,transparent 40%),linear-gradient(150deg,#f4f9ff,#e3efff);
+  border:1px solid #dceaff;
+  border-radius:26px;
+  padding:0 clamp(22px,2.4vw,40px) 22px;
+}
+.sequenceHeader { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-block:12px; }
+.sequenceHeader span { width:clamp(88px,8.8vw,139px); mask-image:var(--art-mask); }
+.sequenceHeader p { font-size:clamp(24px,2.25vw,35px); letter-spacing:-.042em; font-weight:510 }
+.sequence ol { padding:0; margin:0; list-style:none }
+.sequence li { display:flex; align-items:baseline; gap:16px; border-top:1px solid #c6dbf7; padding:16px 0; line-height:1.35; font-size:clamp(16px,1.27vw,20px); letter-spacing:-.02em }
+.sequence li span { color:var(--accent); font-size:.78em; font-weight:550; font-variant-numeric:tabular-nums }
+.agency { padding-top:30px }
+.next { margin-top:55px; display:flex; flex-wrap:wrap; align-items:center; gap:24px; padding-top:28px; border-top:1px solid var(--line) }
+@media(max-width:850px) {
+  .opening,.group { grid-template-columns:1fr; gap:24px }
+  .groupLabel { position:static; display:flex; align-items:center; gap:18px }
+  .groupLabel > span { width:78px; margin:0 }
+  .opening h1 { font-size:clamp(42px,11vw,78px) }
+  .opening > div + div > p { font-size:18px }
+  .group h2 { font-size:36px }
+  .row { gap:14px; position:relative }
+  .row h3:first-child { padding-right:42px }
+  .arrow { position:absolute; right:0; top:21px; width:32px; height:32px }
+  .row:first-child .arrow { top:0 }
+  .arrow svg { width:17px; height:17px }
+  .sequence { border-radius:20px; padding-bottom:8px }
+  .sequenceHeader { padding-block:6px }
+}
+@media(max-width:460px) {
+  .opening :global(.btn),.detail :global(.btn) { padding:11px 15px; min-height:44px; font-size:14px }
+  .opening :global(.st-actions),.detail :global(.st-actions) { gap:9px }
+  .next { gap:14px }
+}
+@media(max-width:360px){
+  .detail :global(.btn) { padding-inline:12px; font-size:13px; gap:6px }
+  .detail :global(.st-actions) { gap:7px }
+}

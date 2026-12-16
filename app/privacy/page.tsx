@@ -16,7 +16,7 @@ export default function Privacy() {
     <StudioIntro label="Privacy" title="Privacy and your inquiry." summary="This page describes the services used by this website and how I handle your project inquiry. Updated December 15, 2026."/>
     <article className="st-reading st-longform">
       <h2>Who to contact</h2>
-      <p>BuildZn is Umair Bilal’s independent AI agents and business automation studio. For privacy questions, correction or deletion requests, contact <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      <p>BuildZn is Umair Bilal’s independent AI product and automation studio. For privacy questions, correction or deletion requests, contact <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
       <h2>Project inquiries</h2>
       <p>The inquiry form asks for your name, email, service and brief. Budget and referral details are optional. Details are saved as encrypted records in a separate private GitHub repository so I can review the request, prepare a reply and discuss potential work. Vercel hosts the authenticated workspace. I review inquiries personally and reply using the supplied email.</p>
       <p>After storage, Formspree sends an owner notification containing a record reference and a link to the private workspace, rather than your brief or contact details. The form confirms storage and reports whether the notification service accepted the alert. It does not promise inbox delivery. Visitor email receipts are not enabled yet. No automatic sales sequence follows a submission.</p>

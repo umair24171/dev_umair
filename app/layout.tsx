@@ -6,18 +6,18 @@ import './globals.css';
 import PublicChrome from './components/PublicChrome';
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.buildzn.com'),
-  title: { default: 'BuildZn: AI Agents & Business Automation', template: '%s | BuildZn' },
-  description: 'BuildZn builds AI agents and automations that handle repetitive business work. Workflow automation, API integrations and automation repair.',
+  title: { default: 'BuildZn: AI Product & Automation Studio', template: '%s | BuildZn' },
+  description: 'BuildZn builds, launches and maintains AI products, MVPs, agents and automations for founders and growing teams.',
   authors: [{ name: 'Umair Bilal', url: 'https://www.buildzn.com/about' }],
   creator: 'Umair Bilal',
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'BuildZn', title: 'BuildZn: AI Agents & Business Automation', description: 'Work directly with Umair Bilal on bounded workflows, human review and documented handover.', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BuildZn: AI agents and business automation' }] },
-  twitter: { card: 'summary_large_image', title: 'BuildZn: AI Agents & Business Automation', description: 'AI agents and business automation with Umair Bilal.', images: ['/opengraph-image'] },
+  openGraph: { type: 'website', locale: 'en_US', siteName: 'BuildZn', title: 'BuildZn: AI Product & Automation Studio', description: 'Work directly with Umair Bilal on an AI product, a first release or ongoing support.', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BuildZn: AI products and automation' }] },
+  twitter: { card: 'summary_large_image', title: 'BuildZn: AI Product & Automation Studio', description: 'AI products and automation with Umair Bilal.', images: ['/opengraph-image'] },
   robots: { index: true, follow: true },
   verification: { google: 'DxcZGz0CMVtxATKxT5aQgk2uyzSkSqBXDcKhbV7lu6U' },
 };
 const schema = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', '@id': 'https://www.buildzn.com/#organization', name: 'BuildZn', url: 'https://www.buildzn.com', logo: 'https://www.buildzn.com/logo.svg', founder: { '@id': 'https://www.buildzn.com/#person' } },
-  { '@type': 'Person', '@id': 'https://www.buildzn.com/#person', name: 'Umair Bilal', jobTitle: 'AI agents and automation developer', sameAs: ['https://www.linkedin.com/in/umair-bilal-/', 'https://github.com/umair24171'], url: 'https://www.buildzn.com/about', worksFor: { '@id': 'https://www.buildzn.com/#organization' }, knowsAbout: ['AI agents', 'Business automation', 'API integrations', 'Workflow evaluation'] },
+  { '@type': 'Person', '@id': 'https://www.buildzn.com/#person', name: 'Umair Bilal', jobTitle: 'AI product and automation developer', sameAs: ['https://www.linkedin.com/in/umair-bilal-/', 'https://github.com/umair24171'], url: 'https://www.buildzn.com/about', worksFor: { '@id': 'https://www.buildzn.com/#organization' }, knowsAbout: ['AI product development', 'AI agents', 'Business automation', 'API integrations', 'Workflow evaluation'] },
   { '@type': 'WebSite', '@id': 'https://www.buildzn.com/#website', name: 'BuildZn', url: 'https://www.buildzn.com', publisher: { '@id': 'https://www.buildzn.com/#organization' } },
 ] };
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {

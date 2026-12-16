@@ -46,7 +46,7 @@ export default async function Work({ searchParams }: { searchParams: Promise<{ t
           </article>
         )}</div>
       </section>}
-      <nav className="work-related" aria-label="More about the work"><Link href="/evidence">How to read the evidence</Link><Link href="/blog/ai-workflow-scope-human-review">Human review boundaries</Link><Link href="/contact">Discuss your workflow</Link></nav>
+      <nav className="work-related" aria-label="More about the work"><Link href="/evidence">How to read the evidence</Link><Link href="/blog/ai-workflow-scope-human-review">Human review boundaries</Link><Link href="/contact">Discuss a project</Link></nav>
     </div>
   </main>;
 }

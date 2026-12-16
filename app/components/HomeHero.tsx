@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import DemoWorkbench from './DemoWorkbench';
 
 const workflows = [
@@ -18,7 +18,7 @@ function drift(event: PointerEvent<HTMLElement>) {
   scene.style.setProperty('--drift-y', ((event.clientY - rect.top) / rect.height - .5) * 1.15 + '%');
 }
 
-export default function HomeHero() {
+export default function HomeHero({ children }: { children: ReactNode }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(0);
   const [visited, setVisited] = useState<number[]>([]);
@@ -46,21 +46,24 @@ export default function HomeHero() {
       </picture>
       <div className="wrap sky-in">
         <div className="hero-copy">
-          <h1 id="hero-title">Put busywork<br /><em>on autopilot.</em></h1>
-          <p>Custom AI agents that organize leads, draft support replies and check invoices for your team.</p>
+          <h1 id="hero-title">AI products that<br /><em>take flight.</em></h1>
+          <p>I build, launch and maintain AI apps, agents and automations for founders and growing teams.</p>
           <div className="hero-actions">
-            <button className="btn" aria-haspopup="dialog" onClick={() => preview(0)}>
+            <Link className="btn" href="/services">Explore services
+              <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </Link>
+            <button className="btn secondary" aria-haspopup="dialog" onClick={() => preview(0)}>
               <i className="play" aria-hidden="true" />Try a demo
             </button>
-            <Link className="btn secondary" href="/work">Explore work</Link>
           </div>
         </div>
       </div>
     </section>
+    {children}
     <section className="wrap chosen" id="portfolio">
       <div className="headline">
         <h2>What can you <em>automate?</em></h2>
-        <Link className="text-link" href="/services">All services</Link>
+        <Link className="text-link" href="/work">Explore work</Link>
       </div>
       <div className="workflow-grid">
         {workflows.map((item, index) => <article className="workflow-card" key={item.slug}>
@@ -76,9 +79,9 @@ export default function HomeHero() {
         </article>)}
       </div>
       <div className="workflow-links">
-        <Link href="/services/workflow-automation">
-          <span>Workflow Automation <span aria-hidden="true">→</span></span>
-          Connect your apps and automate repetitive tasks.
+        <Link href="/tools/form-delivery-check">
+          <span>Form Delivery Check <span aria-hidden="true">→</span></span>
+          Check whether every form submission reached your tracker.
         </Link>
         <Link href="/tools/meta-lead-delivery-audit">
           <span>Meta Lead Delivery Audit <span aria-hidden="true">→</span></span>

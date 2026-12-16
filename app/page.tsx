@@ -2,14 +2,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAllPosts } from '@/lib/posts';
+import ServiceStages from './components/ServiceStages';
 import HomeHero from './components/HomeHero';
 import TrackedLink from './components/TrackedLink';
 
 export const metadata: Metadata = {
-  title: 'BuildZn: AI Agents & Business Automation',
-  description: 'AI agents and automation for service businesses and small operations teams. Capture inquiries, prepare support replies, process documents and connect business tools.',
+  title: 'BuildZn: AI Product Development & Automation Studio',
+  description: 'Build, launch and maintain custom AI products, MVPs and business automations. Work directly with Umair Bilal on a new idea or get an existing app back on track.',
   alternates: { canonical: 'https://www.buildzn.com' },
-  openGraph: { title: 'BuildZn: Automate repetitive business work', description: 'AI agents, workflow automation, API integrations and repair. Work directly with Umair Bilal.', url: 'https://www.buildzn.com' },
+  openGraph: { title: 'BuildZn: AI Product & Automation Studio', description: 'Build, launch and maintain AI products and automations with Umair Bilal.', url: 'https://www.buildzn.com' },
 };
 
 const featured = [
@@ -21,7 +22,7 @@ const featured = [
 export default function Home() {
   const posts = getAllPosts();
   return <main id="main-content">
-    <HomeHero />
+    <HomeHero><ServiceStages /></HomeHero>
     <section className="founder" id="contact">
       <div className="wrap founder-in">
         <figure>
@@ -31,7 +32,7 @@ export default function Home() {
         <div>
           <p className="kicker">Behind BuildZn</p>
           <h2>Work directly with <em>Umair.</em></h2>
-          <p>I’m Umair Bilal, the developer behind BuildZn. Show me a task your team repeats. I’ll map the steps, build a working version and test it with you, including the cases that need a person’s judgment.</p>
+          <p>I’m Umair Bilal, the developer behind BuildZn. I’ll work with you from the first sketch to the live release. You’ll see working versions along the way and get the source code, deployment notes and a walkthrough. I can stay on for monthly support.</p>
           <div className="founder-actions">
             <TrackedLink className="btn" href="/contact" location="founder">Discuss a project</TrackedLink>
             <Link className="text-link" href="/pricing">How pricing works</Link>

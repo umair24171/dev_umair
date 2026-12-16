@@ -9,11 +9,13 @@ export default function SiteFooter() {
       <div className="foot-in">
         <div className="brand-summary">
           <Link href="/" aria-label="BuildZn home"><Logo /></Link>
-          <p>Independent AI automation studio<br /> by Umair Bilal.</p>
+          <p>AI product and automation studio<br /> by Umair Bilal.</p>
         </div>
         <div>
           <b>Studio</b>
           <Link href="/services">Services</Link>
+          <Link href="/services/ai-product-development">AI products</Link>
+          <Link href="/services/maintenance-support">Ongoing support</Link>
           <Link href="/work">Work</Link>
           <Link href="/products">Products</Link>
           <Link href="/pricing">Pricing</Link>

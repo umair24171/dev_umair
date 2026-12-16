@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:3100';
 const routes = ['/', '/about', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/services', '/services/workflow-automation', '/services/ai-agents', '/services/api-integrations', '/services/automation-repair', '/privacy', '/pricing', '/contact', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/blog', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/n8n-webhook-not-working', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', ...['nexusos-agent-operations','content-production-pipeline','video-production-pipeline','seo-content-agent','buildzn-web-platform'].map(s=>`/work/${s}`)];
+const expandedServices = ['ai-product-development', 'ai-mvp-development', 'ai-product-rescue', 'maintenance-support'].map(slug => '/services/' + slug);
+routes.push(...expandedServices);
 const storefront = [
   '/blog/meta-leads-not-showing-in-crm', '/blog/meta-leads-not-showing-in-google-sheets',
   '/tools/form-delivery-check', '/tools/meta-lead-delivery-audit', '/blog/n8n-success-missing-lead', '/blog/hubspot-import-missing-company-associations',
@@ -15,7 +17,7 @@ for (const route of routes) {
   assert.ok(html.includes('id="main-content"'),route); assert.ok(html.includes('rel="canonical"'),`Canonical: ${route}`);
   if (route === '/') {
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
-    for (const href of ['/services/workflow-automation', '/tools/meta-lead-delivery-audit']) {
+    for (const href of [...expandedServices, '/services/workflow-automation', '/tools/meta-lead-delivery-audit']) {
       assert.ok(main.includes(`href="${href}"`), `Homepage link: ${href}`);
     }
   }
@@ -30,7 +32,7 @@ for (const [source,destination] of [['/flutter-app-cost','/pricing'],['/work/mus
   const r=await fetch(base+source,{redirect:'manual'}); assert.equal(r.status,308,source); assert.ok(r.headers.get('location').endsWith(destination),source);
 }
 const sitemap=await (await fetch(`${base}/sitemap.xml`)).text();
-for (const route of storefront) assert.ok(sitemap.includes(`<loc>https://www.buildzn.com${route}</loc>`), route);
+for (const route of [...storefront, ...expandedServices]) assert.ok(sitemap.includes(`<loc>https://www.buildzn.com${route}</loc>`), route);
 assert.ok(sitemap.includes('/work/document-processing')); assert.ok(sitemap.includes('/services/api-integrations')); assert.ok(!/flutter|myaipal|muslifie|firebase-performance/.test(sitemap));
 const api=await (await fetch(`${base}/api/posts`)).json(); assert.equal(api.length,3); assert.ok(!/flutter|mobile/.test(JSON.stringify(api)));
 const search=await (await fetch(`${base}/blog?q=not-an-existing-article-unique-test`)).text(); assert.ok(search.includes('No matching articles'));

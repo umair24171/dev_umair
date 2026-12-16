@@ -1,0 +1,20 @@
+.opening { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.28fr); gap:clamp(36px,6vw,108px); align-items:start }
+.opening header { position:sticky; top:42px }
+.opening header h1:first-of-type { font-size:clamp(54px,5vw,82px) }
+.opening header p:last-of-type { max-width:35ch }
+.rows { padding:clamp(24px,2.9vw,46px); background:linear-gradient(140deg,#f6faff,#eaf4ff 90%); border:1px solid #dce9f9; border-radius:25px }
+.rows h2 { font-size:clamp(25px,2.2vw,35px); margin-bottom:14px; line-height:1.15; letter-spacing:-.035em }
+.rows div + div { margin-top:34px }
+.rows a { display:flex; align-items:baseline; gap:15px; justify-content:space-between; padding-block:16px; border-bottom:1px solid #cfdef1; font-size:clamp(15px,1.18vw,18px); line-height:1.45; font-weight:510; letter-spacing:-.02em }
+.rows a span { color:var(--accent); white-space:nowrap; font-variant-numeric:tabular-nums }
+.rows a:hover { text-decoration:underline; text-underline-offset:4px }
+.rows p { color:var(--muted); font-size:15px; line-height:1.55; margin-top:23px }
+@media(max-width:900px){
+  .opening { grid-template-columns:1fr }
+  .opening header { position:static }
+}
+@media(max-width:550px) {
+  .opening header h1:first-of-type { font-size:clamp(42px,11vw,55px) }
+  .rows { padding:21px }
+  .rows a { gap:3px; flex-direction:column; padding-block:13px; font-size:16px }
+}

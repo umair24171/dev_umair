@@ -59,7 +59,7 @@ export default function SiteHeader() {
       </div>
       <nav aria-label="Mobile navigation">
         {navigation}
-        <Link href="/contact" onClick={() => panel.current?.close()}>Discuss your workflow</Link>
+        <Link href="/contact" onClick={() => panel.current?.close()}>Discuss a project</Link>
       </nav>
     </dialog>
   </header>;

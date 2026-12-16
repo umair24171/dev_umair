@@ -73,10 +73,10 @@ test('contact: simulated private capture success and failure without real storag
   await expect(page.getByRole('status')).toContainText('email service accepted an owner notification');
 });
 test('desktop and mobile: accessible routes, no overflow, keyboard menu', async ({ page }) => {
-  test.setTimeout(150_000); // 93 navigations and accessibility scans across three viewport sizes
+  test.setTimeout(150_000); // 105 navigations and accessibility scans across three viewport sizes
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/services', '/services/ai-agents', '/services/workflow-automation', '/services/api-integrations', '/services/automation-repair', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/pricing', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/about', '/contact', '/blog', '/blog/n8n-webhook-not-working', '/work/nexusos-agent-operations', '/work/seo-content-agent', '/work/video-production-pipeline', '/work/content-production-pipeline', '/work/buildzn-web-platform', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', '/privacy']) {
+    for (const route of ['/', '/services', '/services/ai-product-development', '/services/ai-mvp-development', '/services/ai-product-rescue', '/services/maintenance-support', '/services/ai-agents', '/services/workflow-automation', '/services/api-integrations', '/services/automation-repair', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/pricing', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/about', '/contact', '/blog', '/blog/n8n-webhook-not-working', '/work/nexusos-agent-operations', '/work/seo-content-agent', '/work/video-production-pipeline', '/work/content-production-pipeline', '/work/buildzn-web-platform', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', '/privacy']) {
       await page.goto(route); await page.locator('h1').waitFor();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
       const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
@@ -85,7 +85,7 @@ test('desktop and mobile: accessible routes, no overflow, keyboard menu', async 
   }
   await page.goto('/'); await page.getByRole('button', { name: 'Open menu', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible(); await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();
-  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('dialog').getByRole('link', { name: 'Discuss your workflow', exact: true })).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('dialog').getByRole('link', { name: 'Discuss a project', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0); await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
 });
 

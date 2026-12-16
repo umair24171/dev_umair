@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import projects from '../../content/business/projects.json';
+import { projects, services } from '../site';
 export const stages = ['inquiry', 'discovery', 'proposal', 'won', 'lost', 'handoff'] as const;
 export type Stage = typeof stages[number];
 export type Evidence = {
@@ -128,7 +128,7 @@ export function capture(s: State, data: Record<string, unknown>, actor = 'intake
     checkSecrets(message);
     const source = text(data.source, 'source', 80) || 'direct';
     const projectType = text(data.projectType, 'service', 80);
-    if (projectType && !['Workflow automation', 'AI agents', 'API integrations', 'Automation repair', 'Something else'].includes(projectType))
+    if (projectType && projectType !== 'Something else' && !services.some(service => service.name === projectType))
         throw new OpsError('Select a supported service.');
     const company = text(data.company, 'company', 160);
     const same = s.leads.find(l => l.email === email && !l.sample && data.sample !== true && l.message === message) || s.leads.find(l => l.email === email && l.message === message && l.sample === (data.sample === true));

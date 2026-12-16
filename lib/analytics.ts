@@ -1,4 +1,5 @@
 import { products } from './products';
+import { services } from './site';
 
 const commerceEvents = ['view_item', 'begin_checkout', 'purchase'] as const;
 export type CommerceEvent = typeof commerceEvents[number];
@@ -33,9 +34,10 @@ export function sendPurchaseOnce(digest: string, send: () => void) {
 }
 
 const demos = ['inquiry-assistant', 'support-assistant', 'document-processing'];
-const serviceNames: Record<string, string> = { 'Workflow automation': 'workflow-automation', 'AI agents': 'ai-agents', 'API integrations': 'api-integrations', 'Automation repair': 'automation-repair' };
-const serviceSlugs = Object.values(serviceNames);
-export function analyticsService(value: string) { return serviceNames[value] || (serviceSlugs.includes(value) ? value : 'unspecified'); }
+const serviceSlugs = services.map(service => service.slug);
+export function analyticsService(value: string) {
+  return services.find(service => service.name === value || service.slug === value)?.slug ?? 'unspecified';
+}
 export function analyticsParameters(pathname: string, input: Record<string, string> = {}) {
   const fixedPages = ['/', '/about', '/blog', '/contact', '/pricing', '/privacy', '/security', '/evidence', '/samples', '/services', '/work'];
   const page = fixedPages.includes(pathname) || pathname === '/products' || products.some(item => pathname === '/products/' + item.slug) ? pathname
