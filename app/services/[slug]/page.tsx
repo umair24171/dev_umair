@@ -43,6 +43,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         {slug === 'automation-repair' && <section>
           <h3>Check a missing inquiry</h3>
           <p>Try the free <Link className="st-textlink" href="/tools/form-delivery-check">Form Delivery Check</Link> to compare submission IDs with your tracker. Equal totals can hide a repeated inquiry and a missing one.</p>
+          <p>For Meta lead ads, see the <Link className="st-textlink" href="/tools/meta-lead-delivery-audit">Meta Lead Delivery Audit</Link>. The sample report is free. A $99 investigation covers one form and one destination.</p>
           <p>See how to <Link className="st-textlink" href="/blog/n8n-success-missing-lead">trace a missing lead after a successful n8n run</Link> or <Link className="st-textlink" href="/blog/hubspot-import-missing-company-associations">check missing company links after a HubSpot import</Link>.</p>
         </section>}
         {examples.length > 0 ? <section><h3>Try a relevant workflow</h3><div className="st-actions">{examples.map(project =>

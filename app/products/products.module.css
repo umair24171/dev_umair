@@ -95,7 +95,12 @@
 }
 @media(max-width:400px) { .actions :global(.btn) { width:100% } }
 
-.freeTool { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(24px,5vw,88px); align-items:center; background:var(--sky); border-radius:clamp(18px,2vw,28px); padding:clamp(24px,4vw,66px); margin-bottom:var(--space) }
+.freeTool { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(24px,5vw,88px); align-items:center; background:var(--sky); border-radius:clamp(18px,2vw,28px); padding:clamp(24px,4vw,66px) }
+.leadAudit { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px 32px; border:1px solid var(--line); border-radius:clamp(18px,2vw,28px); padding:clamp(22px,2.5vw,40px) clamp(20px,4vw,66px); margin:18px 0 var(--space) }
+.leadAudit > div { flex:1 1 22rem }
+.leadAudit h2 { font-size:clamp(28px,2.8vw,44px) }
+.leadAudit p { color:var(--muted); margin-top:10px; max-width:63ch }
+.leadAudit :global(.btn) { padding-inline:18px }
 .freeTool h2 { font-size:clamp(32px,3.8vw,56px) }
 .freeTool p:first-child { margin-bottom:12px }
 .freeTool p:not(:first-child) { max-width:51ch; color:var(--muted); line-height:1.5; margin:14px 0 22px }

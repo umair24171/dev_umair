@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:3100';
 const routes = ['/', '/about', '/work', '/work/inquiry-assistant', '/work/support-assistant', '/work/document-processing', '/services', '/services/workflow-automation', '/services/ai-agents', '/services/api-integrations', '/services/automation-repair', '/privacy', '/pricing', '/contact', '/security', '/evidence', '/samples', '/samples/inquiry-pilot-scope', '/samples/inquiry-pilot-operating-notes', '/blog', '/blog/ai-workflow-scope-human-review', '/blog/automation-operating-costs', '/blog/automation-validation-before-export', '/blog/n8n-webhook-not-working', '/blog/ai-blog-writer-duplicate-topics', '/blog/agent-kill-boundary', ...['nexusos-agent-operations','content-production-pipeline','video-production-pipeline','seo-content-agent','buildzn-web-platform'].map(s=>`/work/${s}`)];
 const storefront = [
-  '/tools/form-delivery-check', '/blog/n8n-success-missing-lead', '/blog/hubspot-import-missing-company-associations',
+  '/tools/form-delivery-check', '/tools/meta-lead-delivery-audit', '/blog/n8n-success-missing-lead', '/blog/hubspot-import-missing-company-associations',
   '/products', '/product-terms', '/refunds', '/products/crm-import-preflight', '/products/invoice-batch-checker',
   '/blog/check-csv-before-hubspot-import', '/blog/crm-record-id-email-conflict',
   '/blog/find-duplicate-invoices-in-excel', '/blog/invoice-total-does-not-match-csv',

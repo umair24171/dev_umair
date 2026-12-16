@@ -38,6 +38,7 @@ export default function FormDeliveryCheckPage() {
     <section className={styles.help}>
       <h2>Need help tracing <em>a gap?</em></h2>
       <p>For a missing inquiry, I can trace the last confirmed step. For recurring issues, we can agree on regular checks and a recovery plan. A description of the issue is enough to start. Leave out customer data and credentials.</p>
+      <p>Running lead ads? See the free sample report in the <Link className="text-link" href="/tools/meta-lead-delivery-audit">Meta Lead Delivery Audit</Link> and decide if a $99 investigation would help.</p>
       <div className={styles.actions}>
         <Link href="/services/automation-repair" className="btn">Automation repair <span aria-hidden="true">↗</span></Link>
         <Link href="/services/automation-repair#monthly-maintenance" className="btn secondary">Monthly maintenance <span aria-hidden="true">↗</span></Link>

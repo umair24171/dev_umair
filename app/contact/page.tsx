@@ -32,11 +32,12 @@ export const metadata: Metadata = {
     ]
   }
 };
-export default async function Contact({ searchParams }: { searchParams: Promise<{ service?: string | string[] }> }) {
-  const { service } = await searchParams;
+export default async function Contact({ searchParams }: { searchParams: Promise<{ service?: string | string[]; offer?: string | string[] }> }) {
+  const { service, offer } = await searchParams;
   const selected = services.find(item => item.slug === service);
+  const metaLeadAudit = selected?.slug === 'automation-repair' && offer === 'meta-lead-audit';
   return <StudioPage>
     <PageContext path="/contact" name="Contact" type="ContactPage"/>
-    <ContactForm key={selected?.slug || 'general'} initialProjectType={selected?.name} standalone/>
+    <ContactForm key={metaLeadAudit ? 'meta-lead-audit' : selected?.slug || 'general'} initialProjectType={selected?.name} metaLeadAudit={metaLeadAudit} standalone/>
   </StudioPage>;
 }
