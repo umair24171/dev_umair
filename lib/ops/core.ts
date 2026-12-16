@@ -1,3 +1,4 @@
+import { updateCampaign, org, type Campaign } from './acquisition';
 import crypto from 'node:crypto';
 import { projects, services } from '../site';
 export const stages = ['inquiry', 'discovery', 'proposal', 'won', 'lost', 'handoff'] as const;
@@ -76,6 +77,7 @@ export type State = {
     version: 1;
     revision: number;
     leads: Lead[];
+    acquisition?: Campaign;
     content: Draft[];
     jobs: Job[];
     audit: {
@@ -161,6 +163,35 @@ catch {
     throw new OpsError('Use an approved public HTTPS evidence URL, without credentials or query parameters.'); if (/github/.test(u.hostname) && !/^\/(?:repos\/)?(?:n8n-io|umair24171|googleapis)\//.test(u.pathname))
     throw new OpsError('Repository is outside the permitted research sources.'); return u.href; }
 export function mutate(s: State, action: string, data: Record<string, unknown>, actor = 'operator'): unknown {
+    if (action === 'acquisition') {
+        if (actor !== 'operator') throw new OpsError('Owner review is required.', 403);
+        const op = text(data.op, 'review operation', 30, true);
+        const current = s.acquisition || { records: [] };
+        let next: Campaign;
+        try {
+            next = updateCampaign(current, op, data, Date.now(), id);
+        } catch (e) {
+            throw new OpsError(e instanceof Error ? e.message : 'Check the prospect details.');
+        }
+        const row = next.records.find(r => r.id === data.id);
+        if (row && ['approve', 'record', 'follow', 'qualify'].includes(op) &&
+            s.leads.some(l => !l.sample && (l.optedOut || l.declined) && org(l.company) === org(row.company)))
+            throw new OpsError('A matching organization declined or opted out. Contact is blocked.', 409);
+        if (op === 'qualify' && row) {
+            const email = text(data.email, 'buyer email', 254, true).toLowerCase();
+            if (s.suppressed?.[hash(email)] || s.leads.some(l => !l.sample && l.email === email))
+                throw new OpsError('Suppressed or existing contact. Check Pipeline before proceeding.', 409);
+            const { leadId } = capture(s, {
+                name: data.name, email, company: row.company, source: 'acquisition-' + row.segment,
+                sourceDetail: row.url.slice(0, 500), message: 'Scope: ' + row.offer + '\nBuyer reply: ' + row.reply
+            }, actor);
+            mutate(s, 'stage', { leadId, stage: 'discovery' }, actor);
+            row.leadId = leadId;
+        }
+        s.acquisition = next;
+        audit(s, actor, 'acquisition.' + op, row?.id || 'pilot', op === 'add' ? String(next.records.length - current.records.length) + ' added' : '');
+        return row?.leadId ? { leadId: row.leadId } : { saved: true };
+    }
     if (action === 'capture')
         return capture(s, data, actor);
     if (['send', 'publish', 'commitment', 'activate'].includes(action))
@@ -387,6 +418,18 @@ export function mutate(s: State, action: string, data: Record<string, unknown>, 
                 related.optedOut = action === 'opt-out'; related.declined = action === 'decline'; related.stage = 'lost'; related.dueAt = null; related.nextAction = 'Closed — no further contact';
                 for (const d of related.drafts) d.approvedVersion = null;
                 qualify(related); event(related,action,'Contact preference applied across matching supplied email records');
+            }
+        }
+        if (s.acquisition && !l.sample) {
+            const names = new Set(s.leads.filter(x => !x.sample && (x.id === l.id || (l.email && x.email === l.email))).map(x => org(x.company)).filter(Boolean));
+            for (const prospect of s.acquisition.records) {
+                if (prospect.stage === 'blocked' || !names.has(org(prospect.company))) continue;
+                delete prospect.priority;
+                prospect.approved = undefined;
+                prospect.due = undefined;
+                prospect.stage = 'blocked';
+                prospect.version++;
+                prospect.log.push({ at: new Date().toISOString(), action: 'Pipeline contact preference applied' });
             }
         }
         l.optedOut = action === 'opt-out';
