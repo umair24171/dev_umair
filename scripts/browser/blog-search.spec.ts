@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('highlights preserve title and excerpt text and follow the current query', async ({ page }) => {
   await page.goto('/blog');
   const search = page.getByRole('searchbox');
-  const row = page.locator('.jn-row').filter({ has: page.locator(`a[href="${lead}"]`) });
+  const row = page.locator('.jn-row').filter({ has: page.locator(`a[href^="${lead}"]`) });
   const title = row.locator('h3 a');
   const excerpt = row.locator('p');
   const original = await excerpt.textContent();
@@ -54,16 +54,16 @@ test('article search combines words in any order across metadata and article tex
   ];
   for (const [query, path] of queries) {
     await search.fill(query);
-    await expect(results.locator(`a[href="${path}"]`), query).toBeVisible();
+    await expect(results.locator(`a[href="${path}?${new URLSearchParams({ q: query })}"]`), query).toBeVisible();
   }
   await search.fill('n8n success');
-  await expect(results.locator('.jn-row a').first()).toHaveAttribute('href', lead);
+  await expect(results.locator('.jn-row a').first()).toHaveAttribute('href', lead + '?q=n8n+success');
   await search.fill('requestId');
   await expect(results.locator('.jn-row p').first()).toContainText('requestId');
   await search.fill('AI');
   await search.press('Enter');
-  await expect(results.locator('a[href="/blog/agent-kill-boundary"]')).toBeVisible();
-  await expect(results.locator('a[href="/blog/crm-record-id-email-conflict"]')).toHaveCount(0);
+  await expect(results.locator('a[href="/blog/agent-kill-boundary?q=AI"]')).toBeVisible();
+  await expect(results.locator('a[href^="/blog/crm-record-id-email-conflict"]')).toHaveCount(0);
   await search.fill('n8n unmatchedkeyword123');
   await expect(results.getByText('No matching articles')).toBeVisible();
   await search.clear();
@@ -74,15 +74,15 @@ test('article search combines words in any order across metadata and article tex
 test('mobile search finds table text on first render and paragraph text while typing', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const response = await page.goto('/blog?q=observation+800&topic=CRM');
-  expect(await response?.text()).toContain(`href="${company}"`);
+  expect(await response?.text()).toContain(`href="${company}?q=observation+800"`);
   const results = page.getByRole('region', { name: 'Article index' });
-  await expect(results.locator(`a[href="${company}"]`)).toBeVisible();
+  await expect(results.locator(`a[href="${company}?q=observation+800"]`)).toBeVisible();
   await expect(results.locator('.jn-row p').first()).toContainText('800');
   await expect(results.locator('.jn-row p mark').filter({ hasText: '800' }).first()).toBeVisible();
   await page.getByRole('searchbox').fill('queued anonymized');
-  await expect(results.locator(`a[href="${lead}"]`)).toHaveCount(0);
+  await expect(results.locator(`a[href^="${lead}"]`)).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Filter by topic' }).selectOption('Integrations');
-  await expect(results.locator(`a[href="${lead}"]`)).toBeVisible();
+  await expect(results.locator(`a[href="${lead}?q=queued+anonymized"]`)).toBeVisible();
   await expect(page).toHaveURL('/blog?q=queued+anonymized&topic=Integrations');
   await expect(results.locator('.jn-row p mark')).toHaveText(['queued', 'anonymized']);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -93,13 +93,13 @@ test('keyword results survive reload and respect topic filters on mobile', async
   await page.goto('/blog?page=2');
   const search = page.getByRole('searchbox');
   const topic = page.getByRole('combobox', { name: 'Filter by topic' });
-  const result = page.locator(`main a[href="${company}"]`);
+  const result = page.locator(`main a[href^="${company}"]`);
   await search.fill('associations company');
   await topic.selectOption({ label: 'CRM' });
   await expect(page).toHaveURL('/blog?q=associations+company&topic=CRM');
   const response = await page.reload();
   // Check the server-rendered link as well as the interactive results.
-  expect(await response?.text()).toContain(`href="${company}"`);
+  expect(await response?.text()).toContain(`href="${company}?q=associations+company"`);
   await expect(search).toHaveValue('associations company');
   await expect(topic).toHaveValue('CRM');
   await expect(result).toBeVisible();
@@ -120,12 +120,40 @@ test('Back restores the search and topic used to open an article', async ({ page
   const topic = page.getByRole('combobox', { name: 'Filter by topic' });
   await search.fill('associations company');
   await topic.selectOption('CRM');
-  await page.locator(`.jn-library a[href="${company}"]`).click();
-  await expect(page).toHaveURL(company);
+  await page.locator(`.jn-library a[href="${company}?q=associations+company"]`).click();
+  await expect(page).toHaveURL(company + '?q=associations+company');
+  await expect(page.locator('.jn-body mark').first()).toBeInViewport();
   await page.goBack();
   await expect(page).toHaveURL('/blog?q=associations+company&topic=CRM');
   await expect(search).toHaveValue('associations company');
   await expect(topic).toHaveValue('CRM');
-  await expect(page.locator(`.jn-library a[href="${company}"]`)).toBeVisible();
-  await expect(page.locator(`.jn-library a[href="${lead}"]`)).toHaveCount(0);
+  await expect(page.locator(`.jn-library a[href="${company}?q=associations+company"]`)).toBeVisible();
+  await expect(page.locator(`.jn-library a[href^="${lead}"]`)).toHaveCount(0);
 });
+
+for (const width of [1440, 390]) {
+  test(`article search opens at the first body match at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    const body = page.locator('.jn-body');
+    await page.goto(lead);
+    const original = await body.textContent();
+    await expect(body.locator('mark')).toHaveCount(0);
+    await page.goto('/blog?q=ANONYMIZED%2C+queued');
+    await page.locator(`.jn-row a[href^="${lead}?"]`).click();
+    const marks = body.locator('mark');
+    await expect(marks).toHaveText(['queued', 'anonymized']);
+    await expect(marks.first()).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect(await body.textContent()).toBe(original);
+    await expect(page.locator('aside mark, .jn-context mark, .jn-library mark')).toHaveCount(0);
+    await page.reload();
+    await expect(marks.first()).toBeInViewport({ ratio: 1 });
+    await page.goto(lead + '?q=alert+trigger');
+    await expect(body.locator('a mark').first()).toHaveText(/trigger/i);
+    await expect(body.locator('h2 mark').first()).toHaveText(/trigger/i);
+    await expect(marks.first()).toBeInViewport({ ratio: 1 });
+    await page.goto(lead);
+    await expect(page.locator('article mark')).toHaveCount(0);
+    expect(await body.textContent()).toBe(original);
+  });
+}

@@ -85,7 +85,7 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
           </select></label><noscript><button type="submit">Find notes</button></noscript>
         </form>
       </div>
-      <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post} terms={terms}/>) :
+      <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post} terms={terms} query={query.trim()}/>) :
         <div className="jn-empty"><h3>No matching articles</h3><p>Try fewer keywords or <Link href="/blog" onClick={e => {e.preventDefault(); filter('', '');}}>clear the filters</Link>.</p></div>}
       </div>
       <span className="jn-sr" aria-live="polite">{matches.length} {matches.length === 1 ? 'article' : 'articles'}</span>

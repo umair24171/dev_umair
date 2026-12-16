@@ -1,4 +1,6 @@
 import PageContext from '@/app/components/PageContext';
+import { Suspense } from 'react';
+import ArticleHighlights from './ArticleHighlights';
 import Link from 'next/link';
 import ArticleRow, { ArticleMeta } from '../ArticleRow';
 import { getPostBySlug, getAllPosts, getRelatedPosts } from '@/lib/posts';
@@ -52,6 +54,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
         </aside>}
         <div className="jn-body" dangerouslySetInnerHTML={{ __html: html }}/>
       </div>
+      <Suspense fallback={null}><ArticleHighlights/></Suspense>
     </article>
     {related.length > 0 && <section className="jn-library" aria-labelledby="jn-related">
       <h2 id="jn-related">Related notes</h2>{related.map(item => <ArticleRow key={item.slug} post={item}/>)}

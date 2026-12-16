@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 function normalize(text: string) {
   return text.normalize('NFKD').toLowerCase().replace(/[\p{M}'’]/gu, '');
 }
@@ -17,8 +15,7 @@ export function matchesTerm(tokens: string[], term: string) {
   return tokens.some(word => matchesWord(word, term));
 }
 
-export function highlight(text: string, terms: string[]) {
-  if (!terms.length) return text;
+export function keywordParts(text: string, terms: string[]) {
   // Collect matches on the original text so overlapping terms share a single mark.
   const marked = new Uint8Array(text.length);
   for (const match of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’][\p{L}\p{N}\p{M}]+)*/gu)) {
@@ -39,13 +36,18 @@ export function highlight(text: string, terms: string[]) {
     }
   }
 
-  const parts: ReactNode[] = [];
+  const parts: { text: string; match: boolean; start: number }[] = [];
   for (let start = 0; start < text.length;) {
     let end = start + 1;
     while (end < text.length && marked[end] === marked[start]) end++;
-    const part = text.slice(start, end);
-    parts.push(marked[start] ? <mark key={start}>{part}</mark> : part);
+    parts.push({ text: text.slice(start, end), match: Boolean(marked[start]), start });
     start = end;
   }
   return parts;
+}
+
+export function highlight(text: string, terms: string[]) {
+  if (!terms.length) return text;
+  return keywordParts(text, terms).map(part =>
+    part.match ? <mark key={part.start}>{part.text}</mark> : part.text);
 }

@@ -154,7 +154,7 @@
 }
 .jn-row p { margin: .7rem 0 0; max-width: 68ch; color: var(--jn-muted); line-height: 1.53; overflow-wrap: anywhere; }
 .jn-keyword { display: block; margin-top: .55rem; overflow-wrap: anywhere; }
-.jn-row mark {
+.jn-row mark, .jn-reader article mark {
   background: #ffea93;
   color: var(--jn-ink);
   border-radius: .14em;
@@ -163,7 +163,7 @@
   box-decoration-break: clone;
 }
 @media (forced-colors: active) {
-  .jn-row mark { background: Highlight; color: HighlightText; box-shadow: none; }
+  .jn-row mark, .jn-reader article mark { background: Highlight; color: HighlightText; box-shadow: none; }
 }
 .jn-arrow { justify-self: end; font-size: 1.62rem; color: var(--jn-blue); line-height: 1.1; }
 .jn-empty { padding-block: 3rem; border-top: 1px solid var(--jn-rule); }
