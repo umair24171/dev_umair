@@ -7,6 +7,32 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('buildzn-analytics-consent', 'declined'));
 });
 
+test('highlights preserve title and excerpt text and follow the current query', async ({ page }) => {
+  await page.goto('/blog');
+  const search = page.getByRole('searchbox');
+  const row = page.locator('.jn-row').filter({ has: page.locator(`a[href="${lead}"]`) });
+  const title = row.locator('h3 a');
+  const excerpt = row.locator('p');
+  const original = await excerpt.textContent();
+  await expect(page.locator('.jn-row mark')).toHaveCount(0);
+  await search.fill('CRM, MiSSing missin missing');
+  await expect(title.locator('mark')).toHaveText(['missing', 'CRM']);
+  await expect(excerpt.locator('mark')).toHaveText(['CRM', 'missing', 'missing']);
+  await expect(title).toHaveAccessibleName('n8n says Success. Why is a lead missing from my CRM?');
+  expect(await excerpt.textContent()).toBe(original);
+  await expect(row.locator('mark mark')).toHaveCount(0);
+  await search.fill('súcc leads');
+  await expect(title.locator('mark')).toHaveText(['Succ', 'lead']);
+  await search.fill('zero items');
+  await expect(row.locator('small mark')).toHaveText(['zero', 'items']);
+  await search.fill('anonymized');
+  await expect(title.locator('mark')).toHaveCount(0);
+  await expect(excerpt.locator('mark')).toHaveText(['anonymized']);
+  await search.clear();
+  await expect(page.locator('.jn-row mark')).toHaveCount(0);
+  expect(await excerpt.textContent()).toBe(original);
+});
+
 test('article search combines words in any order across metadata and article text', async ({ page }) => {
   await page.goto('/blog');
   const search = page.getByRole('searchbox');
@@ -52,11 +78,13 @@ test('mobile search finds table text on first render and paragraph text while ty
   const results = page.getByRole('region', { name: 'Article index' });
   await expect(results.locator(`a[href="${company}"]`)).toBeVisible();
   await expect(results.locator('.jn-row p').first()).toContainText('800');
+  await expect(results.locator('.jn-row p mark').filter({ hasText: '800' }).first()).toBeVisible();
   await page.getByRole('searchbox').fill('queued anonymized');
   await expect(results.locator(`a[href="${lead}"]`)).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Filter by topic' }).selectOption('Integrations');
   await expect(results.locator(`a[href="${lead}"]`)).toBeVisible();
   await expect(page).toHaveURL('/blog?q=queued+anonymized&topic=Integrations');
+  await expect(results.locator('.jn-row p mark')).toHaveText(['queued', 'anonymized']);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

@@ -5,19 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { PostMeta } from '@/lib/posts';
 import ArticleRow, { articleTopic } from './ArticleRow';
-
-function words(text: string) {
-  return text.normalize('NFKD').toLowerCase().replace(/[\p{M}'’]/gu, '').match(/[\p{L}\p{N}]+/gu) ?? [];
-}
+import { matchesTerm, words } from './keywords';
 
 type SearchPost = PostMeta & { bodyText: string };
-
-function matchesTerm(tokens: string[], term: string) {
-  // Keep short searches like "AI" from matching the middle of "email".
-  return tokens.some(word => term.length <= 2
-    ? word.startsWith(term)
-    : word.includes(term) || word + 's' === term);
-}
 
 function indexArticle({ bodyText, ...post }: SearchPost) {
   const topic = articleTopic(post);
@@ -75,7 +65,8 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
   const [query, setQuery] = useState(() => param('q').slice(0, 200).trim());
   const [topic, setTopic] = useState(() => topics.includes(param('topic')) ? param('topic') : '');
   const [requestedPage, setPage] = useState(() => Math.max(1, Number.parseInt(param('page'), 10) || 1));
-  const matches = searchArticles(index, words(query), topic);
+  const terms = [...new Set(words(query))];
+  const matches = searchArticles(index, terms, topic);
   const pages = Math.max(1, Math.ceil(matches.length / 12));
   const page = Math.min(requestedPage, pages);
   function filter(nextQuery: string, nextTopic: string) {
@@ -94,7 +85,7 @@ export default function ArticleIndex({ posts }: { posts: SearchPost[] }) {
           </select></label><noscript><button type="submit">Find notes</button></noscript>
         </form>
       </div>
-      <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post}/>) :
+      <div>{matches.length ? matches.slice((page - 1) * 12, page * 12).map(post => <ArticleRow key={post.slug} post={post} terms={terms}/>) :
         <div className="jn-empty"><h3>No matching articles</h3><p>Try fewer keywords or <Link href="/blog" onClick={e => {e.preventDefault(); filter('', '');}}>clear the filters</Link>.</p></div>}
       </div>
       <span className="jn-sr" aria-live="polite">{matches.length} {matches.length === 1 ? 'article' : 'articles'}</span>
