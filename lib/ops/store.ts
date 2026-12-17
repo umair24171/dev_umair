@@ -173,7 +173,22 @@ export async function readLinkedInDocument() {
         if (!response.ok) throw new OpsError('Unable to read private research.', 503);
         const data = await response.json();
         revision = data.sha;
-        bytes = Buffer.from(data.content, 'base64');
+        if (!/^[a-f0-9]{40}$/.test(revision) || !Number.isSafeInteger(data.size) || data.size < 28 || data.size > 700028)
+            throw new OpsError('Invalid private research metadata.', 503);
+        // Contents may transcode small binary files as text. Check the Git object
+        // ID and, if needed, read the immutable blob at this exact same revision.
+        const matches = (raw: Buffer) => raw.length === data.size &&
+            crypto.createHash('sha1').update('blob ' + raw.length + '\0').update(raw).digest('hex') === revision;
+        bytes = Buffer.from(data.content || '', 'base64');
+        if (!matches(bytes)) {
+            const result = await api('/git/blobs/' + revision);
+            if (!result.ok) throw new OpsError('Unable to read encrypted research.', 503);
+            const blob = await result.json();
+            if (blob.encoding !== 'base64' || blob.sha !== revision || typeof blob.content !== 'string')
+                throw new OpsError('Invalid private research file.', 503);
+            bytes = Buffer.from(blob.content, 'base64');
+            if (!matches(bytes)) throw new OpsError('Private research file mismatch.', 503);
+        }
     } else {
         try {
             bytes = await fs.readFile(localFile() + '.linkedin.enc');

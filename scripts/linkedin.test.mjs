@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -145,4 +145,39 @@ test('Uncertain runs count once, and tampered or stale storage fails closed', as
   await assert.rejects(linkedInState());
   await assert.rejects(submit(request()));
   assert.equal(monid.runMonid.mock.calls.length, 1);
+});
+
+test('Private storage verifies binary data and recovers the same immutable Git blob after text transcoding', async t => {
+  await setup(t);
+  await submit({ op: 'connect', key });
+  const bytes = await fs.readFile(process.env.OPS_LOCAL_STORE + '.linkedin.enc');
+  const sha = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  const file = { sha, size: bytes.length, encoding: 'base64', content: bytes.toString('base64') };
+  const corrupt = Buffer.from(bytes);
+  corrupt[0] ^= 0x80;
+  let contents = file, blob = file, reads = 0;
+  process.env.OPS_STORE_REPO = 'example/private-test';
+  process.env.OPS_STORE_TOKEN = 'fixture-only';
+  t.after(() => { delete process.env.OPS_STORE_TOKEN; delete process.env.OPS_STORE_REPO; });
+  const base = 'https://api.github.com/repos/example/private-test';
+  globalThis.fetch.mock.mockImplementation(async (url, options) => {
+    assert.equal(options.method, 'GET');
+    if (url === base) return Response.json({ private: true });
+    if (url === base + '/contents/linkedin.enc?ref=main') return Response.json(contents);
+    assert.equal(url, base + '/git/blobs/' + sha);
+    reads++;
+    return Response.json(blob);
+  });
+  assert.equal((await linkedInState()).connected, true);
+  assert.equal(reads, 0);
+  for (const damaged of [Buffer.from(bytes.toString('latin1'), 'utf8'), corrupt]) {
+    contents = { ...file, content: damaged.toString('base64') };
+    assert.equal((await linkedInState()).connected, true);
+  }
+  assert.equal(reads, 2);
+  blob = { ...file, content: corrupt.toString('base64') };
+  await assert.rejects(linkedInState(), { status: 503 });
+  blob = { ...file, sha: '0'.repeat(40) };
+  await assert.rejects(linkedInState(), { status: 503 });
+  assert.equal(monid.runMonid.mock.calls.length, 0);
 });
