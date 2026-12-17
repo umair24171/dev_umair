@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { checkLinkedIn } from './linkedin-check';
 import AxeBuilder from '@axe-core/playwright';
 const password = process.env.OPS_TEST_PASSWORD || 'controlled-ops-test-password';
 const unique = () => `Sample Operations ${Date.now()}`;
@@ -125,6 +126,7 @@ test('desktop and mobile accessibility, keyboard use and no internal analytics',
     expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toBeVisible();
+    await test.step('Private LinkedIn shortlist and demo cases on mobile and desktop', () => checkLinkedIn(page));
 });
 
 test('simulated stale SEO run preserves the last valid plan without crashing', async ({page}) => {

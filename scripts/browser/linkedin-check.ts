@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import type { LinkedInState } from '../../lib/ops/linkedin-types';
 
 const proposal = 'Compare the reference on two sample forms before manual review.';
@@ -22,15 +22,17 @@ const fixture: LinkedInState = {
   }],
 };
 
-test('private LinkedIn shortlist displays a saved demo on mobile and desktop', async ({ page, baseURL }) => {
-  test.skip(!baseURL || !/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\/?$/.test(baseURL), 'Local test server only');
-  const origin = new URL(baseURL!).origin;
+// Run within the existing local workspace test so the shared fixture stays
+// within its login limit. Intercept all research reads and prohibit writes.
+export async function checkLinkedIn(page: Page) {
+  const origin = new URL(page.url()).origin;
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname)) return;
   const blocked: string[] = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     const method = route.request().method();
     if (url.origin !== origin) return route.abort();
-    if (method === 'GET' || (method === 'POST' && url.pathname === '/api/ops/session')) return route.continue();
+    if (method === 'GET') return route.continue();
     blocked.push(method);
     return route.abort();
   });
@@ -38,11 +40,6 @@ test('private LinkedIn shortlist displays a saved demo on mobile and desktop', a
     if (route.request().method() !== 'GET') return route.fallback();
     return route.fulfill({ json: fixture });
   });
-  await page.goto('/ops');
-  await page.getByLabel('Operations password').fill(process.env.OPS_TEST_PASSWORD || 'controlled-ops-test-password');
-  await page.getByRole('button', { name: 'Sign in securely' }).click();
-  await expect(page.getByRole('heading', { name: 'Your next conversation.' })).toBeVisible();
-
   const demo = page.getByRole('region', { name: 'Interactive demo' });
   const run = demo.getByRole('button', { name: 'Run demo' });
   for (const width of [390, 1366]) {
@@ -66,4 +63,4 @@ test('private LinkedIn shortlist displays a saved demo on mobile and desktop', a
     await fits();
   }
   expect(blocked).toEqual([]);
-});
+}
