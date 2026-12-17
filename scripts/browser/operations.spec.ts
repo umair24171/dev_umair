@@ -58,6 +58,12 @@ test('private workspace: complete inquiry, proposal, opt-out and review reset', 
     await page.getByRole('button', { name: 'Record opt-out' }).click();
     await expect(page.getByText('Contact is closed.', { exact: false })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Draft inquiry reply' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Operating controls' }).click();
+    await expect(page.getByText(/of 500 lead records/)).toBeVisible();
+    const usage = page.getByRole('meter', { name: 'Estimated encrypted storage used' });
+    await expect(usage).toHaveAttribute('max', '900000');
+    expect(Number(await usage.getAttribute('value'))).toBeGreaterThan(0);
+    await expect(page.getByText(/of 900,000 encrypted bytes available/)).toBeVisible();
 });
 test('private evidence -> assessment -> outreach and approved public case study', async ({ page }) => {
     await login(page);

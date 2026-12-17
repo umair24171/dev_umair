@@ -8,6 +8,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {initialState,command,capture,hash,report,OpsError}=require('../.test-build/lib/ops/core.js');
 const {encrypt,decrypt,transaction,readState}=require('../.test-build/lib/ops/store.js');
+const { encryptedStateBytes, STATE_MAX_BYTES, LEAD_LIMIT } = require('../.test-build/lib/ops/capacity.js');
 const {validSession,makeSession,passwordMatches,sameOrigin}=require('../.test-build/lib/ops/auth.js');
 process.env.OPS_DATA_KEY='ab'.repeat(32);process.env.OPS_SESSION_SECRET='cd'.repeat(48);
 const input={name:'Sample Operations Owner',email:'sample@example.com',company:'Sample Studio',message:'Capture workflow inquiries from a form, validate and draft responses.',tools:'Form and CRM',volume:'20 per week',budget:'Unconfirmed',timeline:'Discovery first',source:'referral',sample:true};
@@ -28,3 +29,125 @@ test('an opt-out suppresses matching existing and future inquiry records',()=>{c
 
 
 test('scheduled follow-ups exclude samples and closed sales and consume reminders once',()=>{const s=initialState(),l=lead(s);l.sample=false;l.dueAt=new Date(Date.now()-1000).toISOString();const sampleId=capture(s,{...input,email:'other-sample@example.com'}).leadId;const sample=s.leads.find(x=>x.id===sampleId);sample.email='other-sample@example.com';sample.dueAt=l.dueAt;const wonId=capture(s,{...input,email:'won-sample@example.com'}).leadId;const won=s.leads.find(x=>x.id===wonId);won.sample=false;won.email='won-sample@example.com';won.stage='won';won.dueAt=l.dueAt;const key=crypto.randomUUID();command(s,'prepare-due-follow-ups',{excludeSamples:true},key,'scheduler');assert.equal(l.drafts.filter(d=>d.kind==='follow-up').length,1);assert.equal(l.dueAt,null);assert.equal(sample.drafts.length,0);assert.equal(won.drafts.length,0);command(s,'prepare-due-follow-ups',{excludeSamples:true},key,'scheduler');assert.equal(l.drafts.length,1);});
+
+// Keep this fixture independent of the current encoder. A change that could
+// strand existing AES-GCM snapshots must fail even if its own round trip works.
+function legacyState(state) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', Buffer.from('ab'.repeat(32), 'hex'), iv);
+  const data = Buffer.concat([cipher.update(JSON.stringify(state)), cipher.final()]);
+  return JSON.stringify({ v: 1, iv: iv.toString('base64'), tag: {
+    data: data.toString('base64'), tag: cipher.getAuthTag().toString('base64'),
+  } });
+}
+
+function mockPrivateState(t, state) {
+  const repo = 'sample/isolated-state';
+  const base = 'https://api.github.com/repos/' + repo;
+  process.env.OPS_STORE_REPO = repo;
+  process.env.OPS_STORE_TOKEN = 'simulated-test-token';
+  t.after(() => { delete process.env.OPS_STORE_REPO; delete process.env.OPS_STORE_TOKEN; });
+  const remote = { raw: legacyState(state), private: true, writes: [], conflict: null };
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    if (url === base) return Response.json({ private: remote.private });
+    const size = Buffer.byteLength(remote.raw);
+    const sha = crypto.createHash('sha1').update('blob ' + size + '\0' + remote.raw).digest('hex');
+    if (opts.method === 'PUT') {
+      const body = JSON.parse(opts.body);
+      remote.writes.push({ url, sha: body.sha, branch: body.branch });
+      if (remote.conflict) {
+        remote.raw = remote.conflict;
+        remote.conflict = null;
+        return Response.json({}, { status: 409 });
+      }
+      if (body.sha !== sha) return Response.json({}, { status: 409 });
+      remote.raw = Buffer.from(body.content, 'base64').toString();
+      return Response.json({ ok: true });
+    }
+    assert.equal(url, base + '/contents/state.enc?ref=main');
+    return Response.json({ sha, size, encoding: 'base64', content: Buffer.from(remote.raw).toString('base64') });
+  });
+  return remote;
+}
+
+test('main state crosses 700 kB without losing an existing record or concurrent revision', async t => {
+  const state = initialState();
+  const first = lead(state);
+  run(state, 'opt-out', { leadId: first.id });
+  state.searchConsole = { csv: 'synthetic,é\n', range: 'fixture', importedAt: first.createdAt };
+  state.searchConsole.csv += 'x'.repeat(520000 - Buffer.byteLength(JSON.stringify(state)));
+  const remote = mockPrivateState(t, state);
+  assert.ok(Buffer.byteLength(remote.raw) < 700000);
+  const concurrent = structuredClone(state);
+  concurrent.revision++;
+  concurrent.dailyCalls['2026-01-01'] = 2;
+  remote.conflict = legacyState(concurrent);
+  const originalIV = JSON.parse(remote.conflict).iv;
+  const key = crypto.randomUUID();
+  const extra = { ...input, email: 'another@example.org', message: '例'.repeat(5000) };
+  const save = () => transaction(s => command(s, 'capture', extra, key));
+  const result = await save();
+  assert.equal(remote.writes.length, 2);
+  assert.notEqual(remote.writes[0].sha, remote.writes[1].sha);
+  for (const write of remote.writes) {
+    assert.equal(write.url, 'https://api.github.com/repos/sample/isolated-state/contents/state.enc');
+    assert.equal(write.branch, 'main');
+  }
+  assert.ok(Buffer.byteLength(remote.raw) > 700000);
+  assert.equal(JSON.parse(remote.raw).v, 1);
+  assert.notEqual(JSON.parse(remote.raw).iv, originalIV);
+  assert.equal(remote.raw.includes('another@example.org'), false);
+  const saved = await readState();
+  assert.equal(encryptedStateBytes(saved), Buffer.byteLength(remote.raw));
+  assert.equal(saved.revision, concurrent.revision + 1);
+  assert.equal(saved.leads.length, 2);
+  assert.equal(saved.leads[1].id, result.leadId);
+  assert.equal(saved.leads[1].message, extra.message);
+  assert.deepEqual(saved.receipts[key].result, result);
+  assert.equal(saved.audit.length, concurrent.audit.length + 1);
+  assert.deepEqual(await save(), result);
+  assert.deepEqual(await readState(), { ...saved, revision: saved.revision + 1 });
+  saved.leads.pop();
+  saved.audit.pop();
+  delete saved.receipts[key];
+  assert.deepEqual(saved, { ...concurrent, revision: concurrent.revision + 1 });
+});
+
+test('main state permits the largest v1 envelope under 900,000 bytes, then blocks overflow before PUT', async t => {
+  const state = initialState();
+  assert.equal(STATE_MAX_BYTES, 900000);
+  assert.equal(LEAD_LIMIT, 500);
+  state.searchConsole = { csv: '', range: 'fixture', importedAt: '2026-01-01' };
+  // AES-GCM preserves plaintext size. Each three bytes add four base64 characters.
+  const envelope = JSON.parse(legacyState(state));
+  envelope.tag.data = '';
+  const overhead = Buffer.byteLength(JSON.stringify(envelope));
+  const capacity = Math.floor((900000 - overhead) / 4) * 3;
+  state.searchConsole.csv = 'x'.repeat(capacity - Buffer.byteLength(JSON.stringify(state)));
+  const remote = mockPrivateState(t, state);
+  await transaction(() => {});
+  const lastGood = remote.raw;
+  assert.equal(encryptedStateBytes({ ...state, revision: 1 }), Buffer.byteLength(lastGood));
+  assert.ok(Buffer.byteLength(lastGood) <= 900000 && Buffer.byteLength(lastGood) > 899996);
+  await assert.rejects(transaction(s => { s.searchConsole.csv += 'x'; }), error =>
+    error instanceof OpsError && error.status === 503 && /storage limit/i.test(error.message));
+  assert.equal(remote.writes.length, 1);
+  assert.equal(remote.raw, lastGood);
+  assert.deepEqual(await readState(), { ...state, revision: 1 });
+});
+
+test('public repository and corrupted v1 state both fail before modification or PUT', async t => {
+  const remote = mockPrivateState(t, initialState());
+  const mutation = t.mock.fn();
+  remote.private = false;
+  await assert.rejects(transaction(mutation), /private repository/);
+  remote.private = true;
+  const bad = JSON.parse(remote.raw);
+  const tag = Buffer.from(bad.tag.tag, 'base64');
+  tag[0] ^= 1;
+  bad.tag.tag = tag.toString('base64');
+  remote.raw = JSON.stringify(bad);
+  await assert.rejects(transaction(mutation));
+  assert.equal(mutation.mock.callCount(), 0);
+  assert.equal(remote.writes.length, 0);
+});

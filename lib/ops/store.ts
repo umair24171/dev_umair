@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { STATE_MAX_BYTES } from './capacity';
 import { initialState, OpsError, type State } from './core';
 function encryptionKey() { const value = process.env.OPS_DATA_KEY; if (!value || !/^[a-f0-9]{64}$/.test(value))
     throw new OpsError('Private storage encryption is not configured.', 503); return Buffer.from(value, 'hex'); }
@@ -67,8 +68,8 @@ export async function transaction<T>(fn: (s: State) => T): Promise<T> {
             const result = fn(state);
             state.revision++;
             const content = encrypt(state);
-            if (Buffer.byteLength(content) > 700000)
-                throw new OpsError('Storage limit reached; export and migrate before continuing.', 503);
+            if (Buffer.byteLength(content) > STATE_MAX_BYTES)
+                throw new OpsError('Storage limit reached. Export and migrate before continuing.', 503);
             const r = await api('/contents/state.enc', 'PUT', { message: 'Update encrypted operations state', content: Buffer.from(content).toString('base64'), branch: 'main', ...(sha ? { sha } : {}) });
             if (r.ok)
                 return result;

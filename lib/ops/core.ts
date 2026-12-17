@@ -1,5 +1,6 @@
 import { updateCampaign, org, type Campaign } from './acquisition';
 import crypto from 'node:crypto';
+import { LEAD_LIMIT } from './capacity';
 import { projects, services } from '../site';
 export const stages = ['inquiry', 'discovery', 'proposal', 'won', 'lost', 'handoff'] as const;
 export type Stage = typeof stages[number];
@@ -136,7 +137,7 @@ export function capture(s: State, data: Record<string, unknown>, actor = 'intake
     const same = s.leads.find(l => l.email === email && !l.sample && data.sample !== true && l.message === message) || s.leads.find(l => l.email === email && l.message === message && l.sample === (data.sample === true));
     if (same)
         return { leadId: same.id, duplicate: true };
-    if (s.leads.length >= 500)
+    if (s.leads.length >= LEAD_LIMIT)
         throw new OpsError('Record limit reached. Export and migrate storage before adding more records.', 503);
     s.suppressed ||= {};
     const suppression = email ? s.suppressed[hash(email)] : undefined;
