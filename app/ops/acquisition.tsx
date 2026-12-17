@@ -18,8 +18,9 @@ import {
   type ActionData,
 } from '../../lib/ops/acquisition';
 import './acquisition.css';
+import ProposalReview from './proposal-review';
 
-type Page = 'Plan' | 'Prospects' | 'Activity';
+type Page = 'Plan' | 'Prospects' | 'Proposals' | 'Activity';
 type Run = (op: string, data: ActionData) => Promise<boolean>;
 type Props = {
   scanPublic?: () => Promise<{ items: unknown[]; status: string[] }>;
@@ -27,6 +28,8 @@ type Props = {
   run: Run;
   busy?: boolean;
   offline?: boolean;
+  openProposals?: boolean;
+  showProposal?: (id: string) => void;
   refresh?: () => void;
 };
 const audiences = Object.keys(segments) as Segment[];
@@ -104,7 +107,7 @@ function Source({ url, label }: { url: string; label: string }) {
     </a>
   );
 }
-function Plan({ campaign, run, busy, offline, show }: { show: (seg?: Segment, short?: boolean) => void } & Props) {
+function Plan({ campaign, run, busy, offline, show, showProposal }: { show: (seg?: Segment, short?: boolean) => void } & Props) {
   const count = (seg: Segment) => campaign.records.filter((r) => r.segment === seg).length;
   const [agree, setAgree] = useState(false);
   return (
@@ -160,7 +163,12 @@ function Plan({ campaign, run, busy, offline, show }: { show: (seg?: Segment, sh
             .map((p) => (
               <div key={p.id} className="aq-short">
                 <strong>{p.company}</strong>
-                <p>{p.offer}</p>
+                <div>
+                  <p>{p.offer}</p>
+                  {campaign.materials?.[p.id] && showProposal && (
+                    <button className="aq-link" onClick={() => showProposal(p.id)}>Open proposal →</button>
+                  )}
+                </div>
                 <span>{nextStep(p, businessDay())}</span>
               </div>
             ))}
@@ -350,7 +358,7 @@ function download(p: Prospect) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
-function Review({ p, campaign, run, offline, busy }: { p: Prospect } & Props) {
+function Review({ p, campaign, run, offline, busy, showProposal }: { p: Prospect } & Props) {
   const [editing, edit] = useState(false);
   const [agree, agreeTo] = useState(false);
   const today = businessDay();
@@ -383,6 +391,9 @@ function Review({ p, campaign, run, offline, busy }: { p: Prospect } & Props) {
         <span className="aq-chip">{statusNames[p.stage]}</span>
       </div>
       <h2>{p.company}</h2>
+      {campaign.materials?.[p.id] && showProposal && (
+        <button className="aq-primary" onClick={() => showProposal(p.id)}>View proposal, demo &amp; video</button>
+      )}
       <div className="aq-row">
         <Source url={p.url} label="Read original" />
         <small>
@@ -667,7 +678,8 @@ export default function Acquisition(props: Props) {
       setScanning(false);
     }
   }
-  const [page, setPage] = useState<Page>('Plan'),
+  const [proposalId, setProposalId] = useState('');
+  const [page, setPage] = useState<Page>(props.openProposals && !offline ? 'Proposals' : 'Plan'),
     [segment, seg] = useState(''),
     [kind, setKind] = useState(''),
     [chosen, choose] = useState(''),
@@ -701,6 +713,12 @@ export default function Acquisition(props: Props) {
     changePage('Prospects', s);
     if (short) setKind('short');
   };
+  const proposalCount = rows.filter(p => campaign.materials?.[p.id]).length;
+  const pages: Page[] = offline ? ['Plan', 'Prospects', 'Activity'] : ['Plan', 'Prospects', 'Proposals', 'Activity'];
+  function showProposal(id: string) {
+    setProposalId(id);
+    changePage('Proposals');
+  }
   function focusDetail() {
     requestAnimationFrame(() => {
       const panel = document.querySelector('.bz-acq .aq-detail');
@@ -730,11 +748,12 @@ export default function Acquisition(props: Props) {
           <span />
           BuildZn
         </div>
-        <nav aria-label="Acquisition views">
-          {(['Plan', 'Prospects', 'Activity'] as Page[]).map((t) => (
+        <nav className={offline ? undefined : 'aq-nav-four'} aria-label="Acquisition views">
+          {pages.map((t) => (
             <button key={t} aria-current={page === t ? 'page' : undefined} onClick={() => changePage(t)}>
               {t}
               {t === 'Prospects' && <b>{rows.length}</b>}
+              {t === 'Proposals' && proposalCount > 0 && <b>{proposalCount}</b>}
             </button>
           ))}
         </nav>
@@ -744,7 +763,14 @@ export default function Acquisition(props: Props) {
         </span>
       </div>
       <div className="aq-body">
-        {page === 'Plan' && <Plan {...props} show={show} />}
+        {page === 'Plan' && <Plan {...props} show={show} showProposal={showProposal} />}
+        {page === 'Proposals' && !offline && (
+          <ProposalReview campaign={campaign} selectedId={proposalId} select={setProposalId} openProspect={id => {
+            changePage('Prospects');
+            choose(id);
+            focusDetail();
+          }} />
+        )}
         {page === 'Activity' && <Metrics campaign={campaign} show={show} />}
         {page === 'Prospects' && (
           <>
@@ -896,7 +922,7 @@ export default function Acquisition(props: Props) {
                     }}
                   />
                 ) : selected ? (
-                  <Review key={selected.id + '-' + selected.version} {...props} p={selected} />
+                  <Review key={selected.id + '-' + selected.version} {...props} p={selected} showProposal={showProposal} />
                 ) : (
                   <h3>No selection</h3>
                 )}

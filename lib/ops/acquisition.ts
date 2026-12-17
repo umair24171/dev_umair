@@ -39,7 +39,26 @@ export type Prospect = Candidate & {
   leadId?: string;
   log: { at: string; action: string }[];
 };
-export type Campaign = { records: Prospect[]; planAt?: string };
+export type MaterialMeta = {
+  id: string;
+  version: number;
+  title: string;
+  price: string;
+  days: number;
+  language: string;
+  summary: string;
+};
+export type MaterialPack = MaterialMeta & {
+  pdf: string;
+  pages: [string, string];
+  demo: string;
+  video: string;
+};
+export type Campaign = {
+  records: Prospect[];
+  planAt?: string;
+  materials?: Record<string, MaterialMeta>;
+};
 export function businessDay(at = Date.now()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Karachi' }).format(new Date(at));
 }

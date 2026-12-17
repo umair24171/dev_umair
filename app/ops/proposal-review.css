@@ -1,0 +1,126 @@
+.bz-acq.bz-acq .aq-review { padding: 22px 0 36px; }
+.bz-acq .aq-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+.bz-acq.bz-acq .aq-choices button {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  align-items: start;
+  justify-content: stretch;
+  text-align: left;
+  border-radius: 15px;
+  padding: 18px;
+}
+.bz-acq .aq-choices span { font-size: 13px; font-weight: 490; color: var(--dim); }
+.bz-acq .aq-choices strong {
+  font-size: clamp(18px, 2cqw, 23px);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+}
+.bz-acq.bz-acq .aq-choices button[aria-pressed=true] {
+  color: white;
+  background: #11294b;
+  border-color: #11294b;
+}
+.bz-acq .aq-choices [aria-pressed=true] span { color: #c8defe; }
+.bz-acq .aq-formats {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: #e5edf9;
+  border-radius: 13px;
+  width: max-content;
+  max-width: 100%;
+}
+.bz-acq.bz-acq .aq-formats button {
+  border: 0;
+  background: transparent;
+  color: #445b79;
+  min-height: 42px;
+}
+.bz-acq.bz-acq .aq-formats button[aria-pressed=true] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 2px 5px #13274d12;
+}
+.bz-acq .aq-review-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  margin-top: 16px;
+  background: #fff;
+}
+.bz-acq.bz-acq .aq-review-heading h3 { margin: 0; }
+.bz-acq.bz-acq .aq-proof-note { max-width: 85ch; }
+.bz-acq .aq-message { max-width: 80ch; border-top: 1px solid var(--line); padding-top: 20px; margin: 12px 0; }
+.bz-acq.bz-acq .aq-message p { white-space: pre-wrap; color: #233e5f; }
+.bz-acq .aq-demo {
+  width: 100%;
+  display: block;
+  height: clamp(650px, 82vh, 870px);
+  border: 1px solid var(--line);
+  margin: 20px 0 0;
+  border-radius: 12px;
+}
+.bz-acq .aq-film { margin-top: 20px; }
+.bz-acq .aq-film video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  background: #10213e;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.bz-acq .aq-doc-tools { margin: 14px 0; }
+.bz-acq.bz-acq.bz-acq .aq-doc-tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.bz-acq .aq-sheets {
+  background: #edf2f8;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.bz-acq .aq-sheets figure { width: 100%; max-width: 850px; margin: auto; }
+.bz-acq .aq-sheets figure + figure { margin-top: 22px; }
+.bz-acq .aq-sheets img { display: block; width: 100%; height: auto; box-shadow: 0 2px 6px #21396017; }
+.bz-acq .aq-sheets.aq-zoomed figure { width: 1200px; max-width: none; }
+.bz-acq .aq-zoomed { max-height: 78vh; overflow: auto; }
+.bz-acq .aq-sheets figcaption { color: var(--dim); margin-bottom: 9px; font-size: 13px; font-weight: 560; }
+.bz-acq .aq-media-loading { padding: 60px 10px; text-align: center; color: var(--dim); background: var(--paper); margin-top: 18px; }
+@container (max-width: 970px) {
+  .bz-acq.bz-acq nav.aq-nav-four button { padding: 8px 10px; gap: 5px; }
+  .bz-acq .aq-choices { gap: 8px; }
+  .bz-acq.bz-acq .aq-choices button { padding: 14px; }
+  .bz-acq .aq-demo { height: 990px; }
+}
+@container (max-width: 760px) {
+  .bz-acq .aq-choices { grid-template-columns: minmax(0, 1fr); margin: 16px 0; }
+  .bz-acq.bz-acq .aq-choices button { padding: 12px 15px; gap: 4px; }
+  .bz-acq .aq-choices span { font-size: 12px; }
+  .bz-acq .aq-formats { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .bz-acq.bz-acq .aq-formats button { padding: 7px 0; font-size: 13px; gap: 4px; flex-direction: column; }
+  .bz-acq .aq-review-panel { padding: 14px; }
+  .bz-acq .aq-review-heading { gap: 0; }
+  .bz-acq.bz-acq .aq-review-heading h3 { font-size: 21px; }
+  .bz-acq .aq-demo { height: 1100px; }
+  .bz-acq .aq-sheets { padding: 10px 4px; margin: 0 -10px; }
+  .bz-acq .aq-sheets.aq-zoomed figure { width: 805px; }
+}
+@container (max-width: 490px) {
+  .bz-acq.bz-acq nav.aq-nav-four { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .bz-acq.bz-acq nav.aq-nav-four button { min-height: 44px; padding: 6px; }
+  .bz-acq .aq-formats { padding: 3px; gap: 0; }
+  .bz-acq.bz-acq .aq-formats button { font-size: 12px; }
+  .bz-acq .aq-film, .bz-acq .aq-demo { width: calc(100% + 20px); margin-left: -10px; }
+  .bz-acq .aq-demo { height: 1320px; }
+}

@@ -22,13 +22,14 @@ function Label({ name, children }: {
     name: string;
     children: React.ReactNode;
 }) { return <label className="ops-field">{name}{children}</label>; }
-export default function Workspace({ initial, signedIn, storage, initialError }: {
+export default function Workspace({ initial, signedIn, storage, initialError, openProposals }: {
+    openProposals?: boolean;
     initial: State | null;
     signedIn: boolean;
     storage: string;
     initialError: string;
 }) {
-    const [state, setState] = useState(initial), [logged, setLogged] = useState(signedIn), [view, setView] = useState<View>('pipeline'), [selected, setSelected] = useState(initial?.leads[0]?.id || ''), [search, setSearch] = useState(''), [filter, setFilter] = useState('all'), [busy, setBusy] = useState(false), [notice, setNotice] = useState(initialError), [isError, setIsError] = useState(!!initialError), [add, setAdd] = useState(false), [includeSamples, setIncludeSamples] = useState(false);
+    const [state, setState] = useState(initial), [logged, setLogged] = useState(signedIn), [view, setView] = useState<View>(openProposals ? 'acquisition' : 'pipeline'), [selected, setSelected] = useState(initial?.leads[0]?.id || ''), [search, setSearch] = useState(''), [filter, setFilter] = useState('all'), [busy, setBusy] = useState(false), [notice, setNotice] = useState(initialError), [isError, setIsError] = useState(!!initialError), [add, setAdd] = useState(false), [includeSamples, setIncludeSamples] = useState(false);
     const [now, setNow] = useState(() => Date.now());
     const failed = useRef<{
         signature: string;
@@ -85,7 +86,8 @@ export default function Workspace({ initial, signedIn, storage, initialError }: 
     } | undefined;
     const visible = state?.leads.filter(l => (filter === 'all' || l.stage === filter) && `${l.id} ${l.name} ${l.email} ${l.company} ${l.source}`.toLowerCase().includes(search.toLowerCase())) || [];
     return <div className="ops-shell"><aside className="ops-sidebar"><a href="/ops" className="ops-brand">BuildZn<span>Operations</span></a><nav aria-label="Operations">{(['pipeline', 'acquisition', 'research', 'content', 'reporting', 'activity', 'settings'] as View[]).map(item => <button key={item} aria-current={view === item ? 'page' : undefined} onClick={() => setView(item)}>{({ acquisition: 'Acquisition', pipeline: 'Pipeline', research: 'Research & SEO', content: 'Content studio', reporting: 'Performance', activity: 'Activity & failures', settings: 'Operating controls' })[item]}</button>)}</nav><div className="ops-sidebar-bottom"><span className="ops-status">Human approval required</span><p>Sales sending and publishing remain unavailable. When enabled, inquiry alerts go only to the owner.</p><button onClick={async () => { await fetch('/api/ops/session', { method: 'DELETE' }); location.reload(); }}>Sign out</button></div></aside><div className="ops-main">{view !== 'acquisition' && <><header className="ops-header"><div><p className="ops-kicker">BUILDZN / SALES OPERATIONS</p><h1>{({ acquisition: 'Acquisition', pipeline: 'Your next conversation.', research: 'Start with evidence.', content: 'Make the work useful.', reporting: 'What actually happened.', activity: 'A traceable operation.', settings: 'Bounded by design.' })[view]}</h1></div><button disabled={busy} onClick={() => refresh().catch(e => { setNotice(e.message); setIsError(true); })}>Refresh records</button></header><div className="ops-summary"><div><strong>{state?.leads.filter(l => !l.sample && l.stage !== 'lost').length || 0}</strong><span>Active non-sample records</span></div><div><strong>{approvalCount}</strong><span>Drafts awaiting review</span></div><div><strong>{overdue}</strong><span>Follow-ups due</span></div><div><strong>{jobs.filter(j => j.status === 'failed').length}</strong><span>Failures to inspect</span></div></div></>}{notice && <p className={'ops-notice ' + (isError ? 'ops-error' : '')} role={isError ? 'alert' : 'status'}>{notice}</p>}
- {view === 'acquisition' && state && <Acquisition scanPublic={async () => {
+ {view === 'acquisition' && !state && <button disabled={busy} onClick={() => refresh().catch(e => { setNotice(e.message); setIsError(true); })}>{busy ? 'Loading private workspace…' : 'Reload workspace'}</button>}
+ {view === 'acquisition' && state && <Acquisition openProposals={openProposals} scanPublic={async () => {
    const r = await fetch('/api/ops/prospects', {method:'POST'});
    const result = await r.json();
    if (!r.ok) throw new Error(result.error);

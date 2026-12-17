@@ -10,10 +10,10 @@ export function decrypt(raw: string): State { const p = JSON.parse(raw); if (p.v
     throw new OpsError('Storage is invalid. Restore a verified backup.', 503); return s; }
 function repo() { const r = process.env.OPS_STORE_REPO; if (!r || !/^[-\w]+\/[-\w]+$/.test(r) || r === 'umair24171/dev_umair')
     throw new OpsError('A separate private storage repository is required.', 503); return r; }
-async function api(endpoint: string, method = 'GET', body?: unknown) { const token = process.env.OPS_STORE_TOKEN; if (!token)
+async function api(endpoint: string, method = 'GET', body?: unknown, accept = 'application/vnd.github+json') { const token = process.env.OPS_STORE_TOKEN; if (!token)
     throw new OpsError('Private storage access is not configured.', 503); let response: Response | undefined; for (let i = 0; i < 3; i++) {
     try {
-        response = await fetch(`https://api.github.com/repos/${repo()}${endpoint}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        response = await fetch(`https://api.github.com/repos/${repo()}${endpoint}`, { method, headers: { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}), cache: 'no-store', signal: AbortSignal.timeout(10000) });
     }
     catch {
         if (i === 2)
@@ -24,8 +24,14 @@ async function api(endpoint: string, method = 'GET', body?: unknown) { const tok
         return response;
     await new Promise(r => setTimeout(r, 250 * 2 ** i));
 } throw new OpsError('Private storage unavailable. Retry with the same operation ID.', 503); }
-async function readRemote() { const metadata = await api(''); if (!metadata.ok || (await metadata.json()).private !== true)
-    throw new OpsError('Storage must be a private repository. Access is blocked.', 503); const r = await api('/contents/state.enc?ref=main'); if (r.status === 404)
+async function requirePrivateRepo() {
+    const metadata = await api('');
+    if (!metadata.ok || (await metadata.json()).private !== true)
+        throw new OpsError('Storage must be a private repository. Access is blocked.', 503);
+}
+async function readRemote() {
+    await requirePrivateRepo();
+    const r = await api('/contents/state.enc?ref=main'); if (r.status === 404)
     return { state: initialState(), sha: undefined }; if (!r.ok)
     throw new OpsError('Cannot read private storage.', 503); const d = await r.json(); return { state: decrypt(Buffer.from(d.content, 'base64').toString()), sha: d.sha as string }; }
 function localFile() { if (process.env.VERCEL || process.env.NODE_ENV === 'production' && !process.env.OPS_LOCAL_STORE)
@@ -91,4 +97,67 @@ export async function transaction<T>(fn: (s: State) => T): Promise<T> {
     finally {
         await fs.rmdir(lock);
     }
+}
+
+// Attachments are immutable and encrypted separately. The state file holds only
+// the review index. Neither the filename nor commit message contains a lead ID.
+function materialFile(id: string, version: number) {
+    const aad = Buffer.from(`acquisition-materials/v1/${id}/${version}`);
+    const key = Buffer.from(crypto.hkdfSync('sha256', encryptionKey(), aad, 'file', 32));
+    const name = crypto.createHmac('sha256', encryptionKey()).update(aad).digest('hex') + '.enc';
+    return { aad, key, name };
+}
+
+export async function readMaterialFile(id: string, version: number) {
+    const { aad, key, name } = materialFile(id, version);
+    let bytes: Buffer;
+    if (process.env.OPS_STORE_REPO) {
+        await requirePrivateRepo();
+        // GitHub omits inline base64 for files above 1 MB. Request raw bytes.
+        const result = await api('/contents/materials/' + name + '?ref=main', 'GET', undefined, 'application/vnd.github.raw+json');
+        if (!result.ok) throw new OpsError('Cannot read private materials. Retry shortly.', 503);
+        bytes = Buffer.from(await result.arrayBuffer());
+    } else {
+        bytes = await fs.readFile(path.join(localFile() + '.materials', name));
+    }
+    if (bytes.length <= 28 || bytes.length > 4000028)
+        throw new OpsError('Invalid private materials file.', 503);
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12));
+    decipher.setAAD(aad);
+    decipher.setAuthTag(bytes.subarray(12, 28));
+    return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]);
+}
+
+export async function createMaterialFile(id: string, version: number, content: Buffer) {
+    const { aad, key, name } = materialFile(id, version);
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    cipher.setAAD(aad);
+    const encrypted = Buffer.concat([cipher.update(content), cipher.final()]);
+    const bytes = Buffer.concat([iv, cipher.getAuthTag(), encrypted]);
+    if (process.env.OPS_STORE_REPO) {
+        await requirePrivateRepo();
+        // Missing sha deliberately allows creation only. A previous attempt may
+        // have committed the object but failed to update the index.
+        const result = await api('/contents/materials/' + name, 'PUT', {
+            branch: 'main', message: 'Add encrypted review materials', content: bytes.toString('base64')
+        });
+        if (!result.ok && ![409, 422].includes(result.status))
+            throw new OpsError('Cannot store private materials.', 503);
+    } else {
+        const dir = localFile() + '.materials';
+        await fs.mkdir(dir, { recursive: true, mode: 0o700 });
+        const tmp = path.join(dir, crypto.randomUUID());
+        await fs.writeFile(tmp, bytes, { mode: 0o600, flag: 'wx' });
+        try {
+            await fs.link(tmp, path.join(dir, name));
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+        } finally {
+            await fs.unlink(tmp);
+        }
+    }
+    // Never link a missing, corrupted or conflicting file to a prospect.
+    if (!(await readMaterialFile(id, version)).equals(content))
+        throw new OpsError('A different package already exists for this version.', 409);
 }

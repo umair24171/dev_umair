@@ -4,7 +4,9 @@ import { readState, storageMode } from '@/lib/ops/store';
 import Workspace from './workspace';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Operations', robots: { index: false, follow: false }, referrer: 'no-referrer' };
-export default async function Operations() { const signedIn = await authenticated(); let state = null, error = ''; if (signedIn) {
+export default async function Operations({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+    const openProposals = (await searchParams).view === 'proposals';
+    const signedIn = await authenticated(); let state = null, error = ''; if (signedIn) {
     try {
         state = await readState();
         state.config.jobsEnabled = process.env.OPS_JOBS_ENABLED === 'true';
@@ -12,4 +14,4 @@ export default async function Operations() { const signedIn = await authenticate
     catch {
         error = 'Private storage is unavailable. No records have been discarded. Retry after checking account access.';
     }
-} return <main id="main-content" className="ops-root"><Workspace initial={state} signedIn={signedIn} storage={signedIn ? storageMode() : ''} initialError={error}/></main>; }
+} return <main id="main-content" className="ops-root"><Workspace openProposals={openProposals} initial={state} signedIn={signedIn} storage={signedIn ? storageMode() : ''} initialError={error}/></main>; }
