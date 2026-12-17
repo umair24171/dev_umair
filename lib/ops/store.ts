@@ -20,6 +20,19 @@ async function api(endpoint: string, method = 'GET', body?: unknown, accept = 'a
             throw new OpsError('Private storage timed out. Retry with the same operation ID.', 503);
         continue;
     }
+    // A research write may have succeeded despite a gateway failure. Let
+    // the owner check the saved revision before making another change.
+    if (endpoint === '/contents/linkedin.enc' && method === 'PUT') {
+        const after = Number(response.headers.get('retry-after'));
+        if (response.status === 429 || (response.status === 403 &&
+            (response.headers.get('x-ratelimit-remaining') === '0' || after > 0))) {
+            const reset = Number(response.headers.get('x-ratelimit-reset')) - Date.now() / 1000;
+            const seconds = after > 0 ? after : response.headers.get('x-ratelimit-remaining') === '0' && reset > 0 ? reset : 60;
+            throw new OpsError('Private storage rate limit. Wait at least ' + Math.ceil(seconds) + ' seconds, then refresh to check your changes.', 429);
+        }
+        if (response.status >= 500)
+            throw new OpsError('Storage provider returned ' + response.status + '. Refresh to check the saved revision before retrying.', 503);
+    }
     if (![429, 500, 502, 503, 504].includes(response.status))
         return response;
     await new Promise(r => setTimeout(r, 250 * 2 ** i));

@@ -188,6 +188,103 @@ test('A later opt-out blocks new assessments and demo drafts', async t => {
   assert.equal(monid.runMonid.mock.calls.length, 0);
 });
 
+async function prepareTargets(count) {
+  const targets = [];
+  for (let i = 0; i < count; i++) {
+    const fixture = { name: 'Sample ' + i, company: 'Fixture ' + i, url: person.url + '-' + i };
+    const saved = (await submit({ op: 'save', person: fixture })).leads[0];
+    targets.push({ ...change(saved), url: saved.url });
+  }
+  return targets;
+}
+
+test('Prepare adds up to ten private reviews, incrementing each version exactly once', async t => {
+  await setup(t);
+  const initial = await readState();
+  const targets = await prepareTargets(11);
+  const items = targets.map((target, i) => ({
+    ...target, assessment: { ...assessment, rank: i + 1 }, ...(i < 3 ? { draft: { ...message, demo } } : {}),
+  }));
+  const before = await readLinkedInDocument();
+  await assert.rejects(submit({ op: 'prepare', items }));
+  assert.equal((await readLinkedInDocument()).revision, before.revision);
+  const batch = { op: 'prepare', items: items.slice(0, 10) };
+  const response = await submit(batch);
+  const result = await linkedInState();
+  assert.deepEqual(result, JSON.parse(JSON.stringify(response)));
+  assert.equal(result.leads.length, 11);
+  for (const [index, target] of targets.entries()) {
+    const stored = result.leads.find(p => p.id === target.id);
+    assert.equal(stored.url, target.url);
+    assert.equal(stored.version, target.version + (index < 10 ? 1 : 0));
+    assert.deepEqual(stored.assessment, batch.items[index]?.assessment);
+    assert.deepEqual(stored.draft, batch.items[index]?.draft);
+  }
+  await assert.rejects(submit(batch));
+  assert.deepEqual(await linkedInState(), result);
+  assert.deepEqual(await readState(), initial);
+  assert.equal(monid.runMonid.mock.calls.length, 0);
+  assert.equal(globalThis.fetch.mock.calls.length, 0);
+});
+
+test('Prepare rejects the entire batch on stale, repeated, mismatched, blocked or conflicting targets', async t => {
+  await setup(t);
+  const [a, b, c] = await prepareTargets(3);
+  const first = { ...a, assessment };
+  const second = { ...b, assessment: { ...assessment, rank: 2 } };
+  await submit({ op: 'assess', ...change(c), assessment: { ...assessment, rank: 3 } });
+  const before = await readLinkedInDocument();
+  const reject = async item => {
+    await assert.rejects(submit({ op: 'prepare', items: [first, item] }));
+    assert.equal((await readLinkedInDocument()).revision, before.revision);
+  };
+  await reject({ ...second, version: b.version + 1 });
+  await reject({ ...second, id: randomUUID() });
+  await reject({ ...second, url: c.url });
+  await reject({ ...second, url: b.url + '?tracking=test' });
+  await reject({ ...a, draft: { ...message, demo } });
+  await reject({ ...a, version: a.version + 1, draft: { ...message, demo } });
+  await reject({ ...b, assessment });
+  await reject({ ...b, assessment: { ...assessment, rank: 3 } });
+  await transaction(s => { s.acquisition = { records: [{ company: 'Fixture 1', url: b.url, stage: 'blocked' }] }; });
+  await reject(second);
+});
+
+test('Prepare validates each section, rejects replacement and allows adding a missing section', async t => {
+  await setup(t);
+  const [a, b] = await prepareTargets(2);
+  const draft = { ...message, demo };
+  const action = { op: 'prepare', items: [{ ...a, assessment }] };
+  const before = await readLinkedInDocument();
+  await assert.rejects(submit({ ...action, approve: true }));
+  for (const items of [null, [], {}, [null], [a], [{ ...change(a), assessment }]])
+    await assert.rejects(submit({ op: 'prepare', items }));
+  for (const patch of [
+    { assessment: null }, { assessment: { ...assessment, rationale: key } },
+    { draft: message }, { draft: null }, { draft: { ...draft, demo: { ...demo, fields: [] } } },
+    { draft: { ...draft, approved: true } }, { draft, send: true },
+  ]) await assert.rejects(submit({ op: 'prepare', items: [...action.items, { ...b, ...patch }] }));
+  assert.equal((await readLinkedInDocument()).revision, before.revision);
+  const ranked = (await submit(action)).leads.find(p => p.id === a.id);
+  const written = (await submit({ op: 'draft', ...change(b), draft: message })).leads[0];
+  const next = { ...a, ...change(ranked), draft };
+  const other = { ...b, ...change(written), assessment: { ...assessment, rank: 2 } };
+  const prior = await readLinkedInDocument();
+  await assert.rejects(submit({ op: 'prepare', items: [other, { ...next, assessment: { ...assessment, rank: 4 } }] }));
+  await assert.rejects(submit({ op: 'prepare', items: [next, { ...other, draft }] }));
+  assert.equal((await readLinkedInDocument()).revision, prior.revision);
+  await submit({ op: 'prepare', items: [next, other] });
+  const { leads } = await linkedInState();
+  const filled = leads.find(p => p.id === a.id);
+  const preserved = leads.find(p => p.id === b.id);
+  assert.deepEqual(filled.assessment, assessment);
+  assert.deepEqual(filled.draft, draft);
+  assert.deepEqual(preserved.assessment, other.assessment);
+  assert.deepEqual(preserved.draft, message);
+  assert.equal(monid.runMonid.mock.calls.length, 0);
+  assert.equal(globalThis.fetch.mock.calls.length, 0);
+});
+
 test('Invalid fields, opt-outs, duplicates and client-supplied prices never reach a run', async t => {
   await setup(t);
   process.env.MONID_API_KEY = key;
@@ -280,4 +377,26 @@ test('Private storage verifies binary data and recovers the same immutable Git b
   blob = { ...file, sha: '0'.repeat(40) };
   await assert.rejects(linkedInState(), { status: 503 });
   assert.equal(monid.runMonid.mock.calls.length, 0);
+});
+
+test('A research write reports the storage cooldown or failure without replaying it', async t => {
+  await setup(t);
+  process.env.OPS_STORE_REPO = 'example/private-test';
+  process.env.OPS_STORE_TOKEN = 'fixture-only';
+  t.after(() => { delete process.env.OPS_STORE_REPO; delete process.env.OPS_STORE_TOKEN; });
+  for (const status of [429, 503]) {
+    let writes = 0;
+    globalThis.fetch.mock.mockImplementation(async (url, options) => {
+      if (options.method === 'GET') return Response.json({ private: true });
+      writes++;
+      return new Response('private diagnostic', { status, headers: { 'retry-after': '120' } });
+    });
+    await assert.rejects(writeLinkedInDocument('{}'), err => {
+      assert.equal(err.status, status);
+      assert.match(err.message, status === 429 ? /120 seconds/ : /503/);
+      assert.doesNotMatch(err.message, /private diagnostic/);
+      return true;
+    });
+    assert.equal(writes, 1);
+  }
 });

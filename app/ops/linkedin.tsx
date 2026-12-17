@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { LinkedInState, LinkedInPerson, LinkedInLead } from '../../lib/ops/linkedin-types';
 import LinkedInProof from './linkedin-proof';
+import ImportReview from './linkedin-import';
 import Ranking from './linkedin-rank';
 import './linkedin.css';
 
@@ -260,6 +261,16 @@ export default function LinkedIn() {
       </div>
 
       <div hidden={view !== 'Saved' && view !== 'Shortlist'}>
+        {view === 'Saved' && people.length > 0 && <ImportReview people={people} busy={busy}
+          save={async items => {
+            if (panel.current?.querySelector('[data-dirty=true]')) {
+              warn('Save or discard your edits before importing.');
+              return false;
+            }
+            const data = await run({ op: 'prepare', items }, 'Private review saved. Check the shortlist and ranked people below.');
+            if (data) setSelected(person.id);
+            return !!data;
+          }} />}
         {view === 'Shortlist' && <div className="li-explain">
           <strong>LinkedIn shortlist</strong>
           <p>Ranked by service fit, founder involvement, evidence of a specific project and feasibility for an outside studio. Interest and budgets are unconfirmed. Open Saved for the full ranking.</p>

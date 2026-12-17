@@ -292,6 +292,35 @@ export async function linkedInAction(input: Data): Promise<LinkedInState> {
       return view(data);
     });
   }
+  // Add reviewed material in one encrypted revision. Never replace an existing
+  // section or apply part of a file if another tab has edited any target.
+  if (op === 'prepare') {
+    fields(input, ['op', 'items']);
+    if (!Array.isArray(input.items) || !input.items.length || input.items.length > 10) invalid();
+    const items = Array.from(input.items, value => {
+      const row = fields(value, ['id', 'version', 'url', 'assessment', 'draft']);
+      const rating = row.assessment === undefined ? undefined : assessment(row.assessment);
+      const pilot = row.draft === undefined ? undefined : draft(row.draft);
+      if ((!rating && !pilot) || (pilot && !pilot.demo)) invalid();
+      return { row, rating, pilot };
+    });
+    if (new Set(items.map(item => item.row.id)).size !== items.length) invalid();
+    const state = await readState();
+    return change(data => {
+      for (const { row, rating, pilot } of items) {
+        const person = current(data, row);
+        eligible(person, state);
+        if (!person.url || person.url !== row.url || (rating && person.assessment) || (pilot && person.draft))
+          throw new OpsError('Profile mismatch or existing material. Recheck the file and refresh.', 409);
+        if (rating && data.leads.some(l => l.assessment?.rank === rating.rank))
+          throw new OpsError('That rank is already assigned. Check the imported ranks.', 409);
+        if (rating) person.assessment = rating;
+        if (pilot) person.draft = pilot;
+        person.version++;
+      }
+      return view(data);
+    });
+  }
   if (op === 'assess') {
     fields(input, ['op', 'id', 'version', 'assessment']);
     const content = input.assessment === null ? null : assessment(input.assessment);
