@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { LinkedInState, LinkedInPerson, LinkedInLead } from '../../lib/ops/linkedin-types';
 import LinkedInProof from './linkedin-proof';
+import Ranking from './linkedin-rank';
 import './linkedin.css';
 
-const views = ['Find people', 'Saved', 'Add manually'] as const;
+const views = ['Find people', 'Saved', 'Shortlist', 'Add manually'] as const;
 type View = typeof views[number];
 const filters = [
   ['title', 'Job title', 'Head of operations'],
@@ -62,13 +63,17 @@ export default function LinkedIn() {
   const panel = useRef<HTMLDivElement>(null);
   const alert = useRef<HTMLDivElement>(null);
   const busy = !!pending;
-  const person = state?.leads.find(p => p.id === selected) || state?.leads[0];
+  const ranked = [...(state?.leads || [])].sort((a, b) => (a.assessment?.rank ?? 81) - (b.assessment?.rank ?? 81));
+  const shortlist = ranked.filter(p => p.assessment && p.assessment.rank <= 3);
+  const people = view === 'Shortlist' ? shortlist : ranked;
+  const person = people.find(p => p.id === selected) || people[0];
 
   useEffect(() => {
     const controller = new AbortController();
     request(undefined, controller.signal).then(data => {
       setState(data);
-      if (data.leads.length && !data.connected) setView('Saved');
+      if (data.leads.some(p => p.assessment && p.assessment.rank <= 3)) setView('Shortlist');
+      else if (data.leads.length && !data.connected) setView('Saved');
     }).catch(e => { if (!controller.signal.aborted) setError(message(e)); });
     return () => controller.abort();
   }, [attempt]);
@@ -106,6 +111,8 @@ export default function LinkedIn() {
   }
 
   function switchView(next: View) {
+    if (next === 'Shortlist' && person && !shortlist.includes(person) && !canChangePerson()) return;
+    if (person) setSelected(person.id);
     setView(next);
     setConfirm('');
     setError('');
@@ -113,13 +120,13 @@ export default function LinkedIn() {
   }
 
   function canChangePerson() {
-    return !panel.current?.querySelector('.li-proof[data-dirty=true]') ||
-      window.confirm('Discard unsaved proposal edits and switch people?');
+    return !panel.current?.querySelector('[data-dirty=true]') ||
+      window.confirm('Discard unsaved edits and switch people?');
   }
 
-  function show(id: string) {
+  function show(id: string, next: View = 'Saved') {
     setSelected(id);
-    setView('Saved');
+    setView(next);
     setConfirm('');
     requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }));
   }
@@ -199,7 +206,7 @@ export default function LinkedIn() {
       <small>Monid receives search filters or the profile URL you choose. Attempts reset at 00:00 UTC. Shared limits may be lower.</small>
       <div className="li-views" role="group" aria-label="LinkedIn views">
         {views.map(item => <button key={item} disabled={busy} aria-pressed={view === item}
-          onClick={() => switchView(item)}>{item}{item === 'Saved' && ' (' + state.leads.length + ')'}</button>)}
+          onClick={() => switchView(item)}>{item}{item === 'Saved' && ' (' + state.leads.length + ')'}{item === 'Shortlist' && ' (' + shortlist.length + ')'}</button>)}
       </div>
       {error && <div ref={alert} className="aq-warn" role="alert">{error}</div>}
       {notice && <div role="status" className="li-notice">{notice}</div>}
@@ -252,22 +259,35 @@ export default function LinkedIn() {
         </form>
       </div>
 
-      <div hidden={view !== 'Saved'}>
+      <div hidden={view !== 'Saved' && view !== 'Shortlist'}>
+        {view === 'Shortlist' && <div className="li-explain">
+          <strong>LinkedIn shortlist</strong>
+          <p>Ranked by service fit, founder involvement, evidence of a specific project and feasibility for an outside studio. Interest and budgets are unconfirmed. Open Saved for the full ranking.</p>
+        </div>}
         {person ? (
           <div className="aq-split">
             <aside aria-label="Saved people">
-              {state.leads.map(p => <button key={p.id} disabled={busy} aria-pressed={p.id === person.id}
+              {people.map(p => <button key={p.id} disabled={busy} aria-pressed={p.id === person.id}
                 onClick={() => {
-                  if (p.id === person.id || canChangePerson()) { switchView('Saved'); show(p.id); }
+                  if (p.id === person.id || canChangePerson()) { switchView(view); show(p.id, view); }
                 }}>
-                <strong>{p.name}</strong>
+                <strong>{p.assessment && '#' + p.assessment.rank + ' · '}{p.name}</strong>
                 <small>{p.company || p.headline}</small>
-                {p.draft && <span>{p.reviewRequired ? 'Review draft' : 'Draft saved'}</span>}
+                {p.draft && <span>{p.reviewRequired ? 'Review draft' : p.draft.demo ? 'Draft & interactive demo' : 'Draft saved'}</span>}
               </button>)}
             </aside>
             <div className="li-box" ref={panel}>
               <Summary person={person} />
-              {person.about && <p>{person.about}</p>}
+              <Ranking key={person.id + JSON.stringify(person.assessment)} assessment={person.assessment} busy={busy}
+                save={async assessment => {
+                  const result = await run({ op: 'assess', ...target, assessment }, 'Assessment saved privately.');
+                  if (result) {
+                    setSelected(person.id);
+                    if (view === 'Shortlist' && (!assessment || assessment.rank > 3)) setView('Saved');
+                  }
+                  return !!result;
+                }} />
+              {person.about && <details className="li-bio" key={person.id}><summary>Public profile summary</summary><p>{person.about}</p></details>}
               <div className="aq-row li-actions">
                 {person.url && state.connected && <button disabled={busy || state.profiles >= 30}
                   onClick={() => run({ op: 'enrich', ...target, requestId: crypto.randomUUID() }, 'Profile updated. Review the details before using them.')}>
@@ -284,8 +304,10 @@ export default function LinkedIn() {
             </div>
           </div>
         ) : <div className="li-box">
-          <strong>No saved people yet</strong>
-          <p>Save a search result or add a person manually to start a proposal and demo.</p>
+          {view === 'Shortlist' ? <p>Assign ranks 1 to 3 under Saved to shortlist people here.</p> : <>
+            <strong>No saved people yet</strong>
+            <p>Save a search result or add a person manually to start a proposal and demo.</p>
+          </>}
         </div>}
       </div>
     </section>

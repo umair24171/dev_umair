@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { org } from './acquisition';
 import { hash, OpsError, text, type State } from './core';
-import type { LinkedInDraft, LinkedInLead, LinkedInPerson, LinkedInState } from './linkedin-types';
+import { evaluateDemo } from './linkedin-demo';
+import type {
+  LinkedInAssessment, LinkedInDemo, LinkedInDemoField, LinkedInDraft, LinkedInLead, LinkedInPerson, LinkedInState,
+} from './linkedin-types';
 import { inspectMonid, normalizePerson, runMonid } from './monid';
 import { readLinkedInDocument, readState, writeLinkedInDocument } from './store';
 
@@ -80,11 +83,80 @@ function profile(value: unknown) {
   return person;
 }
 
+// Citations are links for the owner. Never fetch a URL supplied by the editor.
+function source(value: unknown) {
+  const raw = safe(value, 1024, true);
+  let url: URL, decoded: string;
+  try {
+    url = new URL(raw);
+    decoded = decodeURIComponent(raw);
+  } catch {
+    throw new OpsError('Enter a valid HTTPS source link.');
+  }
+  safe(decoded, 1024, true);
+  const host = url.hostname;
+  if (!/^https:\/\/[a-z0-9.-]+(?::443)?(?:\/|$)/i.test(raw) || url.username || url.password || url.port ||
+      host.length > 253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host) ||
+      /\.(?:local|internal|localhost|localdomain|lan|corp|home|test|invalid|example|onion|arpa)$/.test(host) ||
+      /(?:^|\.)(?:nip\.io|sslip\.io|lvh\.me|localtest\.me)$/.test(host) ||
+      /[\p{Cc}\p{Cf}?#\\%]|(?:auth|key|secret|token|signature|session|password)=/iu.test(decoded) ||
+      /\s/.test(raw) || url.href.length > 1024)
+    throw new OpsError('Use public HTTPS links without credentials, queries or fragments.');
+  return url.href;
+}
+
+function assessment(value: unknown): LinkedInAssessment {
+  const row = fields(value, ['rank', 'rationale', 'sources']);
+  const rank = row.rank;
+  if (typeof rank !== 'number' || !Number.isInteger(rank) || rank < 1 || rank > 80)
+    throw new OpsError('Choose a rank from 1 to 80.');
+  if (!Array.isArray(row.sources) || !row.sources.length || row.sources.length > 4)
+    throw new OpsError('Include one to four sources.');
+  const sources = Array.from(row.sources, source);
+  if (new Set(sources).size !== sources.length) throw new OpsError('Remove duplicate sources.');
+  return { rank, rationale: safe(row.rationale, 700, true), sources };
+}
+
+function demoField(value: unknown): LinkedInDemoField {
+  const row = fields(value, ['label', 'sample', 'exception', 'rule', 'expected', 'issue']);
+  const rule = row.rule;
+  if ((rule !== 'required' && rule !== 'equals' && rule !== 'match') || typeof row.exception !== 'string')
+    invalid();
+  const expected = safe(row.expected, 200, rule !== 'required');
+  if (rule === 'required' && expected) invalid();
+  return {
+    label: safe(row.label, 80, true), sample: safe(row.sample, 200, true), exception: safe(row.exception, 200),
+    rule, ...(expected ? { expected } : {}), issue: safe(row.issue, 200, true),
+  };
+}
+
+function demo(value: unknown): LinkedInDemo {
+  const row = fields(value, ['title', 'intro', 'reviewer', 'nextStep', 'holdStep', 'fields']);
+  if (!Array.isArray(row.fields) || !row.fields.length || row.fields.length > 8)
+    throw new OpsError('Include one to eight demo fields.');
+  const inputs = Array.from(row.fields, demoField);
+  const labels = inputs.map(field => field.label.toLowerCase());
+  if (new Set(labels).size !== labels.length) throw new OpsError('Use distinct demo labels.');
+  if (inputs.some(field => field.rule === 'match' &&
+      !inputs.some(other => other !== field && other.label === field.expected)))
+    throw new OpsError('Match must refer to the label of another field.');
+  const result = {
+    title: safe(row.title, 100, true), intro: safe(row.intro, 400, true), reviewer: safe(row.reviewer, 100, true),
+    nextStep: safe(row.nextStep, 300, true), holdStep: safe(row.holdStep, 300, true), fields: inputs,
+  };
+  if (evaluateDemo(result, inputs.map(f => f.sample)).length ||
+      !evaluateDemo(result, inputs.map(f => f.exception)).length)
+    throw new OpsError('The sample must pass all checks and the exception must fail at least one.');
+  return result;
+}
+
 function draft(value: unknown): LinkedInDraft {
-  const row = fields(value, ['service', 'context', 'proposal']);
+  const row = fields(value, ['service', 'context', 'proposal', 'demo']);
   const service = safe(row.service, 24, true);
   if (!['leads', 'documents', 'support'].includes(service)) invalid();
-  return { service, context: safe(row.context, 400), proposal: safe(row.proposal, 2400, true) };
+  const content: LinkedInDraft = { service, context: safe(row.context, 400), proposal: safe(row.proposal, 2400, true) };
+  if (row.demo !== undefined) content.demo = demo(row.demo);
+  return content;
 }
 
 function blocked(person: LinkedInPerson, state: State) {
@@ -218,6 +290,20 @@ export async function linkedInAction(input: Data): Promise<LinkedInState> {
       const person = current(data, input);
       data.leads = data.leads.filter(l => l !== person);
       return view(data);
+    });
+  }
+  if (op === 'assess') {
+    fields(input, ['op', 'id', 'version', 'assessment']);
+    const content = input.assessment === null ? null : assessment(input.assessment);
+    const state = await readState();
+    return change(data => {
+      const person = current(data, input);
+      eligible(person, state);
+      if (content && data.leads.some(l => l.id !== person.id && l.assessment?.rank === content.rank))
+        throw new OpsError('That rank is already assigned. Clear or change it first.', 409);
+      if (content) person.assessment = content;
+      else delete person.assessment;
+      return replace(data, person);
     });
   }
   if (op === 'draft') {

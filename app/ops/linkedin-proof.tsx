@@ -6,6 +6,7 @@ import {
   answerSupport, createInquiryLead, extractInvoice, inquirySamples,
   invoiceSamples, parseInquiry, validateInvoice,
 } from '../../lib/demos';
+import Scenario from './linkedin-scenario';
 import './linkedin-proof.css';
 
 type Props = { person: LinkedInLead; save: (draft: Draft) => Promise<boolean>; busy: boolean };
@@ -119,6 +120,58 @@ function SampleDemo({ service, target, context }: { service: Service; target: st
   );
 }
 
+function PilotEditor({ person, save, busy }: Props) {
+  const original = person.draft!;
+  const [draft, setDraft] = useState(original);
+  const [status, setStatus] = useState('');
+  const demo = draft.demo!;
+  const dirty = JSON.stringify(draft) !== JSON.stringify(original);
+  function update(part: Partial<Draft>) {
+    setStatus('');
+    setDraft({ ...draft, ...part });
+  }
+  function preset(index: number, kind: 'sample' | 'exception', value: string) {
+    const fields = demo.fields.map((field, i) => i === index ? { ...field, [kind]: value } : field);
+    update({ demo: { ...demo, fields } });
+  }
+  return (
+    <section className="li-proof" aria-label="Proposal and demo" data-dirty={dirty}>
+      <h3>Proposal &amp; demo</h3>
+      <p>Private draft for {person.name}. Prices and timelines are estimates for review.</p>
+      {person.reviewRequired && <p className="aq-warn" role="status">Profile changed. Recheck the scope, sources and sample cases.</p>}
+      <fieldset disabled={busy}>
+        <label>Proposal draft
+          <textarea rows={14} maxLength={2400} value={draft.proposal} spellCheck={false}
+            autoComplete="off" onChange={e => update({ proposal: e.target.value })} />
+        </label>
+        <details>
+          <summary>Edit context and demo presets</summary>
+          <label>Verified context<textarea rows={4} maxLength={400} autoComplete="off"
+            value={draft.context} onChange={e => update({ context: e.target.value })} /></label>
+          <small>Use fictional examples. The sample must pass every check. At least one exception check must fail. Editing these presets resets the test below.</small>
+          {demo.fields.map((field, i) => <div key={field.label} className="li-scenario-fields">
+            {(['sample', 'exception'] as const).map(kind =>
+              <label key={kind}>{field.label} · {kind}
+                <input maxLength={200} value={field[kind]} autoComplete="off" onChange={e => preset(i, kind, e.target.value)} />
+              </label>)}
+          </div>)}
+        </details>
+        <div className="li-buttons">
+          <button type="button" className="aq-primary" disabled={busy || !draft.proposal.trim() || (!dirty && !person.reviewRequired)}
+            onClick={async () => {
+              setStatus('');
+              if (await save(draft)) setStatus('Draft and demo saved privately.');
+              else setStatus('Could not save. Review the warning above.');
+            }}>{person.reviewRequired ? 'Save reviewed draft' : 'Save draft'}</button>
+          {dirty && <button type="button" onClick={() => update(original)}>Revert edits</button>}
+          <small role="status">{status || (dirty ? 'Unsaved edits' : 'Private draft')}</small>
+        </div>
+      </fieldset>
+      <Scenario key={JSON.stringify(demo.fields)} demo={demo} />
+    </section>
+  );
+}
+
 function Editor({ person, save, busy }: Props) {
   const [service, setService] = useState<Service>(() => suggest(person));
   const [context, setContext] = useState(person.draft?.context || '');
@@ -208,5 +261,8 @@ function Editor({ person, save, busy }: Props) {
 }
 
 export default function LinkedInProof(props: Props) {
+  if (props.person.draft?.demo) {
+    return <PilotEditor key={props.person.id + JSON.stringify(props.person.draft)} {...props} />;
+  }
   return <Editor key={props.person.id} {...props} />;
 }

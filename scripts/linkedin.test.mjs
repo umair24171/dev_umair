@@ -8,10 +8,21 @@ import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const { linkedInState, linkedInAction: submit } = require('../.test-build/lib/ops/linkedin.js');
+const { evaluateDemo } = require('../.test-build/lib/ops/linkedin-demo.js');
 const { transaction, readState, readLinkedInDocument, writeLinkedInDocument } = require('../.test-build/lib/ops/store.js');
 const monid = require('../.test-build/lib/ops/monid.js');
 const person = { name: 'Test Buyer', company: 'Fictional Agency', url: 'https://www.linkedin.com/in/fixture-123' };
 const message = { service: 'leads', context: 'Synthetic workflow', proposal: 'Review the sample intake.' };
+const assessment = { rank: 1, rationale: 'Synthetic assessment.', sources: ['https://example.org/process'] };
+const demo = {
+  title: 'Synthetic intake check', intro: 'Compare two sample records.', reviewer: 'Test reviewer',
+  nextStep: 'Review the request.', holdStep: 'Reconcile discrepancies.',
+  fields: [
+    { label: 'Reference', sample: 'A1', exception: 'A1', rule: 'required', issue: 'Missing reference' },
+    { label: 'Form ID', sample: 'A1', exception: 'A2', rule: 'match', expected: 'Reference', issue: 'IDs differ' },
+    { label: 'Status', sample: 'Ready', exception: '', rule: 'equals', expected: 'Ready', issue: 'Check status' },
+  ],
+};
 const key = 'monid_live_' + randomBytes(24).toString('hex');
 const request = () => ({ op: 'search', fields: { title: 'Director' }, requestId: randomUUID() });
 const change = p => ({ id: p.id, version: p.version });
@@ -86,6 +97,95 @@ test('Research is opt-in and enrichment preserves any existing draft', async t =
   assert.equal(enriched.profiles, 1);
   assert.equal(monid.runMonid.mock.calls.length, 2);
   assert.deepEqual(monid.runMonid.mock.calls[1].arguments[2], { linkedinUrl: person.url });
+});
+
+test('Rank and demo survive encrypted storage independently, without changing the main pipeline', async t => {
+  await setup(t);
+  const initial = await readState();
+  const saved = (await submit({ op: 'save', person })).leads[0];
+  const assess = { op: 'assess', ...change(saved), assessment };
+  const ranked = (await submit(assess)).leads[0];
+  assert.equal(ranked.version, saved.version + 1);
+  await assert.rejects(submit(assess), { status: 409 });
+  const draft = { ...message, demo };
+  const edit = { op: 'draft', ...change(ranked), draft };
+  await submit(edit);
+  await assert.rejects(submit(edit), { status: 409 });
+  const loaded = (await linkedInState()).leads[0];
+  assert.deepEqual(loaded.assessment, assessment);
+  assert.deepEqual(loaded.draft, draft);
+  const stored = await fs.readFile(process.env.OPS_LOCAL_STORE + '.linkedin.enc');
+  for (const text of [assessment.rationale, assessment.sources[0], demo.title]) assert.equal(stored.includes(text), false);
+  const other = (await submit({ op: 'save', person: { name: 'Fixture Two', company: 'Second Fixture' } })).leads[0];
+  await assert.rejects(submit({ ...assess, ...change(other) }), { status: 409 });
+  const cleared = (await submit({ op: 'assess', ...change(loaded), assessment: null })).leads[0];
+  assert.equal('assessment' in cleared, false);
+  assert.deepEqual(cleared.draft, draft);
+  await submit({ ...assess, ...change(other) });
+  assert.deepEqual((await linkedInState()).leads[0].assessment, assessment);
+  assert.deepEqual(await readState(), initial);
+  assert.equal(monid.runMonid.mock.calls.length, 0);
+  assert.equal(globalThis.fetch.mock.calls.length, 0);
+});
+
+test('Assessments reject private links, misplaced credentials, duplicate sources and unsupported fields', async t => {
+  await setup(t);
+  const saved = (await submit({ op: 'save', person })).leads[0];
+  const action = { op: 'assess', ...change(saved), assessment };
+  const invalid = patch => assert.rejects(submit({ ...action, assessment: { ...assessment, ...patch } }), { status: 400 });
+  await assert.rejects(submit({ ...action, approved: true }), { status: 400 });
+  await assert.rejects(submit({ op: 'assess', ...change(saved) }), { status: 400 });
+  for (const rank of [0, 81, -2, 2.5, '1', null]) await invalid({ rank });
+  for (const rationale of ['', 'x'.repeat(701), key]) await invalid({ rationale });
+  await invalid({ publish: true });
+  await invalid({ sources: [] });
+  await invalid({ sources: ['https://example.org', 'https://example.org/'] });
+  await invalid({ sources: Array.from({ length: 5 }, (_, i) => 'https://example.org/' + i) });
+  for (const url of [
+    'not a URL', 'javascript:void(0)', 'http://example.org', 'https://user:pw@example.org',
+    'https://localhost', 'https://example.local', 'https://foo.internal', 'https://127.0.0.1',
+    'https://0x7f000001', 'https://[::1]', 'https://10.0.0.1.nip.io', 'https://example.org:8443',
+    'https://example.org/?token=x', 'https://example.org/#secret', 'https://example.org/' + key,
+    'https://example.org/' + key.replaceAll('_', '%5F'),
+  ]) await invalid({ sources: [url] });
+  assert.deepEqual((await linkedInState()).leads, [saved]);
+  assert.equal(globalThis.fetch.mock.calls.length, 0);
+});
+
+test('Demo rules check edited values, other fields and blank inputs on both paths', () => {
+  assert.deepEqual(evaluateDemo(demo, demo.fields.map(f => f.sample)), []);
+  assert.deepEqual(evaluateDemo(demo, demo.fields.map(f => f.exception)), ['IDs differ', 'Check status']);
+  assert.deepEqual(evaluateDemo(demo, [' B2 ', 'b2', ' READY ']), []);
+  assert.deepEqual(evaluateDemo(demo, ['B2', 'A1', 'pending']), ['IDs differ', 'Check status']);
+  assert.deepEqual(evaluateDemo(demo, ['  ', '']), demo.fields.map(f => f.issue));
+});
+
+test('Demo validation rejects ambiguous rules, unsafe payloads and invalid sample paths', async t => {
+  await setup(t);
+  const saved = (await submit({ op: 'save', person })).leads[0];
+  const action = { op: 'draft', ...change(saved) };
+  const invalid = patch => assert.rejects(submit({ ...action, draft: { ...message, demo: { ...demo, ...patch } } }), { status: 400 });
+  await invalid({ send: true });
+  await invalid({ reviewer: key });
+  await invalid({ intro: 'x'.repeat(401) });
+  await invalid({ fields: [] });
+  await invalid({ fields: Array.from({ length: 9 }, (_, i) => ({ ...demo.fields[0], label: String(i), exception: '' })) });
+  await invalid({ fields: demo.fields.map(f => ({ ...f, exception: f.sample })) });
+  for (const patch of [
+    { rule: 'custom' }, { expected: 'Unknown' }, { expected: 'Form ID' }, { expected: '' }, { sample: '' },
+    { sample: 'different' }, { label: 'reference' }, { exception: null }, { issue: key }, { approved: true },
+  ]) await invalid({ fields: [demo.fields[0], { ...demo.fields[1], ...patch }, demo.fields[2]] });
+  assert.deepEqual((await linkedInState()).leads, [saved]);
+});
+
+test('A later opt-out blocks new assessments and demo drafts', async t => {
+  await setup(t);
+  const saved = (await submit({ op: 'save', person })).leads[0];
+  await transaction(s => { s.leads.push({ ...person, email: 'fixture@example.org', optedOut: true }); });
+  await assert.rejects(submit({ op: 'assess', ...change(saved), assessment }), { status: 409 });
+  await assert.rejects(submit({ op: 'draft', ...change(saved), draft: { ...message, demo } }), { status: 409 });
+  assert.deepEqual((await linkedInState()).leads, [saved]);
+  assert.equal(monid.runMonid.mock.calls.length, 0);
 });
 
 test('Invalid fields, opt-outs, duplicates and client-supplied prices never reach a run', async t => {
