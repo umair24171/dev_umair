@@ -161,3 +161,71 @@ export async function createMaterialFile(id: string, version: number, content: B
     if (!(await readMaterialFile(id, version)).equals(content))
         throw new OpsError('A different package already exists for this version.', 409);
 }
+
+// LinkedIn has a dedicated encrypted document. It never enters the operations
+// state, which is also serialized into the owner workspace and its exports.
+export async function readLinkedInDocument() {
+    let bytes: Buffer, revision: string;
+    if (process.env.OPS_STORE_REPO) {
+        await requirePrivateRepo();
+        const response = await api('/contents/linkedin.enc?ref=main');
+        if (response.status === 404) return null;
+        if (!response.ok) throw new OpsError('Unable to read private research.', 503);
+        const data = await response.json();
+        revision = data.sha;
+        bytes = Buffer.from(data.content, 'base64');
+    } else {
+        try {
+            bytes = await fs.readFile(localFile() + '.linkedin.enc');
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+            throw error;
+        }
+        revision = crypto.hash('sha256', bytes);
+    }
+    const key = Buffer.from(crypto.hkdfSync('sha256', encryptionKey(), '', 'linkedin/v1', 32));
+    const cipher = crypto.createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12));
+    cipher.setAuthTag(bytes.subarray(12, 28));
+    const content = Buffer.concat([cipher.update(bytes.subarray(28)), cipher.final()]).toString();
+    return { content, revision };
+}
+
+// Compare-and-swap. Only the caller's local transformation can be retried.
+// A provider lookup must never execute from inside a storage retry.
+export async function writeLinkedInDocument(content: string, revision?: string) {
+    if (Buffer.byteLength(content) > 700000)
+        throw new OpsError('Research storage is full. Remove a saved profile before adding more.', 409);
+    const key = Buffer.from(crypto.hkdfSync('sha256', encryptionKey(), '', 'linkedin/v1', 32));
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const data = Buffer.concat([cipher.update(content), cipher.final()]);
+    const bytes = Buffer.concat([iv, cipher.getAuthTag(), data]);
+    if (process.env.OPS_STORE_REPO) {
+        await requirePrivateRepo();
+        const r = await api('/contents/linkedin.enc', 'PUT', {
+            message: 'Update encrypted research', branch: 'main', content: bytes.toString('base64'),
+            ...(revision ? { sha: revision } : {}),
+        });
+        if (r.ok) return true;
+        if ([409, 422].includes(r.status)) return false;
+        throw new OpsError('Could not save private research.', 503);
+    }
+    const file = localFile() + '.linkedin.enc';
+    const lock = file + '.lock';
+    await fs.mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
+    try {
+        await fs.mkdir(lock);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
+        throw error;
+    }
+    try {
+        if ((await readLinkedInDocument())?.revision !== revision) return false;
+        const tmp = file + '.' + crypto.randomUUID();
+        await fs.writeFile(tmp, bytes, { mode: 0o600 });
+        await fs.rename(tmp, file);
+        return true;
+    } finally {
+        await fs.rmdir(lock);
+    }
+}

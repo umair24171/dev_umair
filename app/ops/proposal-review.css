@@ -98,7 +98,6 @@
 .bz-acq .aq-sheets figcaption { color: var(--dim); margin-bottom: 9px; font-size: 13px; font-weight: 560; }
 .bz-acq .aq-media-loading { padding: 60px 10px; text-align: center; color: var(--dim); background: var(--paper); margin-top: 18px; }
 @container (max-width: 970px) {
-  .bz-acq.bz-acq nav.aq-nav-four button { padding: 8px 10px; gap: 5px; }
   .bz-acq .aq-choices { gap: 8px; }
   .bz-acq.bz-acq .aq-choices button { padding: 14px; }
   .bz-acq .aq-demo { height: 990px; }
@@ -117,8 +116,6 @@
   .bz-acq .aq-sheets.aq-zoomed figure { width: 805px; }
 }
 @container (max-width: 490px) {
-  .bz-acq.bz-acq nav.aq-nav-four { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .bz-acq.bz-acq nav.aq-nav-four button { min-height: 44px; padding: 6px; }
   .bz-acq .aq-formats { padding: 3px; gap: 0; }
   .bz-acq.bz-acq .aq-formats button { font-size: 12px; }
   .bz-acq .aq-film, .bz-acq .aq-demo { width: calc(100% + 20px); margin-left: -10px; }

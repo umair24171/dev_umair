@@ -18,9 +18,10 @@ import {
   type ActionData,
 } from '../../lib/ops/acquisition';
 import './acquisition.css';
+import LinkedIn from './linkedin';
 import ProposalReview from './proposal-review';
 
-type Page = 'Plan' | 'Prospects' | 'Proposals' | 'Activity';
+type Page = 'Plan' | 'Prospects' | 'Proposals' | 'LinkedIn' | 'Activity';
 type Run = (op: string, data: ActionData) => Promise<boolean>;
 type Props = {
   scanPublic?: () => Promise<{ items: unknown[]; status: string[] }>;
@@ -29,6 +30,7 @@ type Props = {
   busy?: boolean;
   offline?: boolean;
   openProposals?: boolean;
+  openLinkedIn?: boolean;
   showProposal?: (id: string) => void;
   refresh?: () => void;
 };
@@ -679,7 +681,7 @@ export default function Acquisition(props: Props) {
     }
   }
   const [proposalId, setProposalId] = useState('');
-  const [page, setPage] = useState<Page>(props.openProposals && !offline ? 'Proposals' : 'Plan'),
+  const [page, setPage] = useState<Page>(props.openLinkedIn && !offline ? 'LinkedIn' : props.openProposals && !offline ? 'Proposals' : 'Plan'),
     [segment, seg] = useState(''),
     [kind, setKind] = useState(''),
     [chosen, choose] = useState(''),
@@ -714,7 +716,7 @@ export default function Acquisition(props: Props) {
     if (short) setKind('short');
   };
   const proposalCount = rows.filter(p => campaign.materials?.[p.id]).length;
-  const pages: Page[] = offline ? ['Plan', 'Prospects', 'Activity'] : ['Plan', 'Prospects', 'Proposals', 'Activity'];
+  const pages: Page[] = offline ? ['Plan', 'Prospects', 'Activity'] : ['Plan', 'Prospects', 'LinkedIn', 'Proposals', 'Activity'];
   function showProposal(id: string) {
     setProposalId(id);
     changePage('Proposals');
@@ -748,7 +750,7 @@ export default function Acquisition(props: Props) {
           <span />
           BuildZn
         </div>
-        <nav className={offline ? undefined : 'aq-nav-four'} aria-label="Acquisition views">
+        <nav className={offline ? undefined : 'aq-nav-live'} aria-label="Acquisition views">
           {pages.map((t) => (
             <button key={t} aria-current={page === t ? 'page' : undefined} onClick={() => changePage(t)}>
               {t}
@@ -764,6 +766,7 @@ export default function Acquisition(props: Props) {
       </div>
       <div className="aq-body">
         {page === 'Plan' && <Plan {...props} show={show} showProposal={showProposal} />}
+        {page === 'LinkedIn' && !offline && <LinkedIn />}
         {page === 'Proposals' && !offline && (
           <ProposalReview campaign={campaign} selectedId={proposalId} select={setProposalId} openProspect={id => {
             changePage('Prospects');

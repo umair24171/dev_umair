@@ -5,7 +5,8 @@ import Workspace from './workspace';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Operations', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 export default async function Operations({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-    const openProposals = (await searchParams).view === 'proposals';
+    const { view } = await searchParams;
+    const openProposals = view === 'proposals';
     const signedIn = await authenticated(); let state = null, error = ''; if (signedIn) {
     try {
         state = await readState();
@@ -14,4 +15,4 @@ export default async function Operations({ searchParams }: { searchParams: Promi
     catch {
         error = 'Private storage is unavailable. No records have been discarded. Retry after checking account access.';
     }
-} return <main id="main-content" className="ops-root"><Workspace openProposals={openProposals} initial={state} signedIn={signedIn} storage={signedIn ? storageMode() : ''} initialError={error}/></main>; }
+} return <main id="main-content" className="ops-root"><Workspace openLinkedIn={view === 'linkedin'} openProposals={openProposals} initial={state} signedIn={signedIn} storage={signedIn ? storageMode() : ''} initialError={error}/></main>; }

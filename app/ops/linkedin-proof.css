@@ -1,0 +1,59 @@
+.bz-acq.bz-acq .li-proof {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  container-type: inline-size;
+}
+.bz-acq .li-proof :is(label, select, textarea, button, small) {
+  min-width: 0;
+  max-width: 100%;
+}
+.bz-acq.bz-acq .li-proof textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+.bz-acq .li-proof textarea::placeholder { color: var(--dim); }
+.bz-acq .li-proof .li-buttons {
+  display: flex;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.bz-acq.bz-acq .li-proof .li-sample {
+  padding: clamp(14px, 3cqw, 24px);
+  margin-top: 24px;
+  border: 1px solid #d3e2fc;
+  border-radius: 14px;
+  background: #f0f6ff;
+}
+.bz-acq .li-proof .li-sample h4 {
+  font-size: 20px;
+  margin: 8px 0;
+  letter-spacing: -.03em;
+}
+.bz-acq .li-proof .li-sample p { font-size: 14px; }
+.bz-acq.bz-acq .li-proof .li-sample textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+}
+.bz-acq .li-proof .li-outcome {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  color: #075a49;
+  background: #dcf5ed;
+}
+.bz-acq .li-proof .li-outcome[data-hold=true] {
+  color: #734711;
+  background: #fff2d5;
+}
+.bz-acq .li-proof .li-outcome p {
+  white-space: pre-wrap;
+  color: inherit;
+}
+@container (max-width: 500px) {
+  .bz-acq.bz-acq .li-proof :is(select, textarea),
+  .bz-acq.bz-acq .li-proof .li-sample textarea { font-size: 16px; }
+  .bz-acq .li-proof .li-buttons { gap: 7px; }
+  .bz-acq .li-proof .li-buttons button { font-size: 13px; padding: 9px 12px; }
+}
