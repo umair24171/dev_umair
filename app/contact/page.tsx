@@ -4,14 +4,14 @@ import PageContext from '@/app/components/PageContext';
 import ContactForm from '@/app/components/ContactForm';
 import { services, site } from '@/lib/site';
 
-const title = 'Discuss an AI product or automation project';
-const description = 'Tell Umair what you want to build, launch, repair or maintain. Share a product idea, an existing app or a workflow you want to improve.';
+const title = 'Contact BuildZn for tool support or custom work';
+const description = 'Ask Umair about a BuildZn tool, license or download, or describe a workflow you’d like to build or repair.';
 const url = site.url + '/contact';
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url },
   openGraph: {
     title: title + ' | BuildZn', description, url, type: 'website',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BuildZn AI product and automation studio' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BuildZn tools and automations' }],
   },
   twitter: { card: 'summary_large_image', title: title + ' | BuildZn', description, images: ['/opengraph-image'] },
 };

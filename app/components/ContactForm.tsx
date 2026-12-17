@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { services, site } from '@/lib/site';
 import Image from 'next/image';
+import Link from 'next/link';
 import './StudioPage.css';
 import { analyticsService } from '@/lib/analytics';
 import { track } from './Analytics';
@@ -86,6 +87,7 @@ export default function ContactForm({ initialProjectType = '', metaLeadAudit = f
         ? 'Tell me how the work gets done today and what you want to change. A few sentences are enough.'
         : 'Bring a product idea, a prototype or a task your team repeats. I’ll help you decide what to build, fix or support first.')}</p>
     </>}
+    {!slug && standalone && <p style={{marginTop:16}}>For a license request, choose a <Link className="text-link" href="/products">product</Link>. For download help, <a className="text-link" href={'mailto:' + site.email}>email Umair</a> with the product name.</p>}
     <div className="st-contact-note"><div className="st-person"><Image src="/umair-bilal.webp" width={54} height={54} unoptimized alt=""/><div><strong>Umair Bilal</strong><span>BuildZn · {site.timezone}</span></div></div>
     <p className="contact-next"><strong>What happens next</strong><br/>I’ll read your brief and reply by email with questions or a suggested first step. We can arrange a call from there.</p>
     {site.replyTime && <p className="field-help">Reply time: {site.replyTime}</p>}

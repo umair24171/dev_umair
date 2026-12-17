@@ -23,11 +23,11 @@ export default function Services() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}/>
     <header className={styles.opening}>
       <div>
-        <p className="kicker">Studio services</p>
-        <h1>Build. Launch.<br/><em>Maintain.</em></h1>
+        <p className="kicker">Custom work</p>
+        <h1>Software for<br/><em>your team.</em></h1>
       </div>
       <div>
-        <p>Bring an idea, a half-built app or a workflow that needs fixing. I’ll help you decide what to tackle first.</p>
+        <p>Need something beyond the <Link className="text-link" href="/products">ready-made tools</Link>? I can connect your systems, build a new app or fix a workflow that keeps breaking.</p>
         <div className="st-actions"><Link className="btn" href="/contact">Discuss a project <DiagonalArrow /></Link><Link href="/pricing" className="btn secondary">See pricing</Link></div>
       </div>
     </header>

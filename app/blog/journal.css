@@ -230,7 +230,7 @@
   border-bottom: 1px solid var(--jn-rule);
 }
 .jn-back { display: inline-block; color: var(--jn-blue); font-weight: 520; margin-bottom: clamp(2rem, 4.2vw, 4rem); }
-.jn-reader-head h1 { max-width: 19ch; margin: 1rem 0; font-size: clamp(2.85rem, 6.5vw, 6.5rem); letter-spacing: -.067em; line-height: 1; font-weight: 510; }
+.jn-reader-head h1 { max-width: 24ch; margin: 1rem 0; font-size: clamp(2.4rem, 5.15vw, 4.6rem); letter-spacing: -.055em; line-height: 1.05; font-weight: 600; }
 .jn-deck { max-width: 55ch; font-size: clamp(1.1rem, 1.6vw, 1.5rem); line-height: 1.5; color: var(--jn-muted); }
 .jn-byline { margin-top: 1.6rem; }
 .jn-reading-layout {
@@ -297,7 +297,10 @@
 .jn-reader .jn-context { margin-bottom: clamp(2rem, 4.2vw, 4rem); }
 .jn-context .page-context { width: 100%; margin: 0; padding: 0; }
 .jn-context ol { margin: 0; padding: 0; list-style: none; }
-.jn-context li:not(:nth-child(2)), .jn-context li::before { display: none; }
+.jn-context ol { flex-wrap: nowrap; align-items:baseline }
+.jn-context li { display:flex; align-items:baseline; min-width:max-content }
+.jn-context li:last-child { min-width:0 }
+.jn-context li:last-child span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .jn-context li a { color: var(--jn-blue); font-weight: 520; }
 .jn-byline a:hover, .jn-context a:hover { text-decoration: underline; }
 .jn-body .table-scroll { overflow-x: auto; }

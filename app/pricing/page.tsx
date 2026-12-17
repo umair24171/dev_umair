@@ -19,7 +19,7 @@ const budgets = [
     ['Development partnership', '$1,500–$4,000', 'ai-product-development#agency'],
   ] },
 ];
-const title = 'AI product and automation pricing';
+const title = 'Custom software and automation pricing';
 const description = 'Estimate a budget for an AI prototype, MVP, full release or monthly support. Review an example automation project and see which costs are separate.';
 export const metadata: Metadata = {
   title, description, alternates: { canonical: site.url + '/pricing' },
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
 export default function Pricing() {
   return <StudioPage>
     <div className={styles.opening}>
-      <StudioIntro label="Pricing & scope" title={<>Plan your <em>budget.</em></>} summary="Use these ranges to plan a project. I’ll review what you need, then send a written quote with deliverables, dates and costs.">
+      <StudioIntro label="Custom work" title={<>Plan your <em>budget.</em></>} summary="Use these ranges to plan a project. I’ll review what you need, then send a written quote with deliverables, dates and costs.">
+        <p style={{marginTop:15}}><Link className="text-link" href="/products">See one-time tool prices →</Link></p>
         <div className="st-actions">
           <Link href="/contact" className="btn">Request an estimate</Link>
           <Link href="#inquiry-pilot" className="btn secondary">Automation pilot</Link>

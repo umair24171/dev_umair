@@ -9,28 +9,26 @@ export default function SiteFooter() {
       <div className="foot-in">
         <div className="brand-summary">
           <Link href="/" aria-label="BuildZn home"><Logo /></Link>
-          <p>AI product and automation studio<br /> by Umair Bilal.</p>
+          <p>AI tools and automations<br /> by Umair Bilal.</p>
         </div>
         <div>
-          <b>Studio</b>
+          <b>Store</b>
+          <Link href="/products">All products</Link>
+          <Link href="/tools">Free tools</Link>
+          <Link href="/blog">Guides</Link>
+          <Link href="/about">About BuildZn</Link>
+        </div>
+        <div>
+          <b>Custom work</b>
           <Link href="/services">Services</Link>
-          <Link href="/services/ai-product-development">AI products</Link>
-          <Link href="/services/maintenance-support">Ongoing support</Link>
-          <Link href="/work">Work</Link>
-          <Link href="/products">Products</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/about">About</Link>
-        </div>
-        <div>
-          <b>Resources</b>
-          <Link href="/blog">Insights</Link>
-          <Link href="/tools/form-delivery-check">Form Delivery Check</Link>
+          <Link href="/work">Portfolio</Link>
+          <Link href="/pricing">Service pricing</Link>
           <Link href="/samples">Sample documents</Link>
           <Link href="/evidence">Project evidence</Link>
         </div>
         <div>
           <b>Get in touch</b>
-          <Link href="/contact">Discuss a project</Link>
+          <Link href="/contact">Contact Umair</Link>
           <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>

@@ -39,7 +39,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       >
         <div style={{ display: 'flex', color: '#0b1b37', fontSize: 30, fontWeight: 700 }}>
           Build<span style={{ color: '#1547ed' }}>Zn</span>
-          <span style={{ color: '#445571', marginLeft: 26 }}>Insights</span>
+          <span style={{ color: '#445571', marginLeft: 26 }}>Guides</span>
         </div>
 
         {/* Middle: title + excerpt */}

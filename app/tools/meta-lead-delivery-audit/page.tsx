@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function AuditPage() {
   return <main id="main-content" className={'wrap ' + styles.page}>
-    <PageContext path={path} name="Meta Lead Delivery Audit" parent={{ name: 'Products', path: '/products' }}/>
+    <PageContext path={path} name="Meta Lead Delivery Audit" parent={{ name: 'Free tools', path: '/tools' }}/>
     <AuditTool/>
     <section id="investigation" className={styles.offer} aria-labelledby="investigate-title">
       <div>

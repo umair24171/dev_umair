@@ -3,14 +3,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import Logo from './Logo';
-import TrackedLink from './TrackedLink';
+import { StoreControls } from './StoreControls';
 
 const links = [
-  ['Services', '/services'], ['Work', '/work'], ['Products', '/products'], ['Pricing', '/pricing'],
-  ['About', '/about'], ['Insights', '/blog'],
+  ['Products', '/products'], ['Free tools', '/tools'], ['Guides', '/blog'], ['Custom work', '/services'], ['About', '/about'],
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ guides }: { guides: { href: string; name: string; keywords: string }[] }) {
   const pathname = usePathname();
   const panel = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -34,7 +33,7 @@ export default function SiteHeader() {
     <div className="wrap mast-in">
       <Link href="/" aria-label="BuildZn home"><Logo /></Link>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation}</nav>
-      <TrackedLink className="head-contact" href="/contact" location="header">Let’s talk</TrackedLink>
+      <StoreControls guides={guides}/>
       <button type="button" ref={trigger} className="menu" aria-label="Open menu"
         aria-controls="mobile-menu" aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
         <span /><span />

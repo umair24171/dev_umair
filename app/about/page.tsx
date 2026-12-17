@@ -4,14 +4,14 @@ import { StudioPage, StudioIntro, StudioPhoto, StudioCallout } from '@/app/compo
 import PageContext from '@/app/components/PageContext';
 import { processSteps, site } from '@/lib/site';
 export const metadata: Metadata = {
-  "title": "About the AI product and automation studio",
-  "description": "BuildZn is Umair Bilal’s independent AI product and automation studio. From early prototypes to production releases and ongoing support.",
+  "title": "About Umair Bilal, creator of BuildZn",
+  "description": "Meet the developer behind BuildZn’s AI tools, offline utilities and practical guides for small teams.",
   "alternates": {
     "canonical": "https://www.buildzn.com/about"
   },
   "openGraph": {
-    "title": "About the AI product and automation studio | BuildZn",
-    "description": "BuildZn is Umair Bilal’s independent AI product and automation studio. From early prototypes to production releases and ongoing support.",
+    "title": "About Umair Bilal, creator of BuildZn | BuildZn",
+    "description": "Meet the developer behind BuildZn’s AI tools, offline utilities and practical guides for small teams.",
     "url": "https://www.buildzn.com/about",
     "type": "website",
     "images": [
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "About the AI product and automation studio | BuildZn",
-    "description": "BuildZn is Umair Bilal’s independent AI product and automation studio. From early prototypes to production releases and ongoing support.",
+    "title": "About Umair Bilal, creator of BuildZn | BuildZn",
+    "description": "Meet the developer behind BuildZn’s AI tools, offline utilities and practical guides for small teams.",
     "images": [
       "/opengraph-image"
     ]
@@ -35,11 +35,11 @@ export const metadata: Metadata = {
 export default function About() {
   return <StudioPage>
     <PageContext path="/about" name="About" type="AboutPage"/>
-    <div className="st-split st-opening"><StudioIntro label="About the studio" title={<>Meet <em>Umair Bilal.</em></>} summary="I design, build and maintain AI products, agents and automations for founders, agencies and operations teams."/>
+    <div className="st-split st-opening"><StudioIntro label="About BuildZn" title={<>Meet <em>Umair Bilal.</em></>} summary="I build small tools for people who check invoices, import contacts and trace missing leads. I also design custom automations."/>
       <StudioPhoto src="/umair-bilal.webp" alt="Umair Bilal, the independent developer behind BuildZn." title="Umair Bilal" caption="Pakistan · Working worldwide"/>
     </div>
-    <div className="st-detail"><section><p className="kicker">Independent studio</p><h2>You work directly with the developer.</h2>
-      <p>Bring a new idea or show me where an existing app gets stuck. We’ll walk through a task your users need to finish, agree on how to test it and plan the first release.</p>
+    <div className="st-detail"><section><p className="kicker">Behind the tools</p><h2>Try the tools I build.</h2>
+      <p>Start with a <Link className="text-link" href="/tools">free browser tool</Link> or test the sample reports for my <Link className="text-link" href="/products">offline downloads</Link>. I show the inputs, results and limits so you can decide what works for you.</p>
       <p>I built the inquiry, support and invoice workflows you can run here. Each uses fictional inputs so you can inspect its outputs and see where approval belongs.</p>
       <div className="st-actions"><Link className="btn secondary" href="/work">Explore the work</Link><Link className="btn secondary" href="/evidence">Portfolio evidence</Link></div>
     </section><aside className="st-paper"><p className="st-caption">Working together</p><ol className="st-process">

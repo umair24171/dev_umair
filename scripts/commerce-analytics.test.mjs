@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { commerceParameters, sendPurchaseOnce } = require('../.test-build/lib/analytics.js');
+const { commerceParameters, sendPurchaseOnce, pageFields, storeTransition, analyticsParameters } = require('../.test-build/lib/analytics.js');
 const digest = 'ab'.repeat(32);
 
 for (const [slug, name, price] of [
@@ -59,4 +59,37 @@ test('a transaction is counted only once across retries and visits, even if stor
   });
   for (const id of [digest, 'd'.repeat(64), 'd'.repeat(64)]) sendPurchaseOnce(id, send);
   assert.equal(send.mock.callCount(), 2);
+});
+
+const mapper = '/tools/csv-column-mapper';
+const article = '/blog/check-csv-before-hubspot-import';
+const product = '/products/crm-import-preflight';
+const paths = [article, mapper, product, '/products', '/'];
+
+test('analytics uses public paths and strips referrer text, user information and queries', () => {
+  assert.deepEqual(pageFields(article, paths, 'https://me:private@www.google.com/search?q=secret#name'), {
+    page_location: 'https://www.buildzn.com' + article,
+    page_title: 'BuildZn ' + article,
+    page_referrer: 'https://www.google.com/',
+  });
+  assert.equal(pageFields(mapper, paths, 'https://www.buildzn.com' + article + '?q=private').page_referrer,
+    'https://www.buildzn.com' + article);
+  for (const path of ['/ops', '/api/ops', article + '?q=private', '/blog/private', '/products/buyer']) {
+    assert.equal(pageFields(path, paths, ''), null);
+  }
+  assert.deepEqual(analyticsParameters(mapper, { header: 'Name', search: 'private', email: 'buyer@example.org' }),
+    { page: mapper, demo: 'none', service: 'unspecified' });
+});
+
+test('funnel distinguishes a demonstration, a product page and order interest', () => {
+  assert.equal(storeTransition(article, mapper, '', paths), 'article_to_demo');
+  assert.equal(storeTransition(article, product, '#sample-report', paths), 'article_to_demo');
+  assert.equal(storeTransition(article, product, '', paths), 'article_to_product');
+  assert.equal(storeTransition(mapper, product, '#sample-report', paths), 'tool_to_product');
+  assert.equal(storeTransition(product, product, '#order', paths), 'product_order_click');
+  assert.equal(storeTransition(product, product, '#sample-report', paths), 'product_sample_click');
+  assert.equal(storeTransition(product, product, '#unknown', paths), null);
+  assert.equal(storeTransition('/ops', mapper, '', paths), null);
+  assert.equal(storeTransition(article, '/products/existing-contacts.csv', '', paths), null);
+  assert.equal(storeTransition('/blog/private', product, '', paths), null);
 });

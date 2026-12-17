@@ -1,35 +1,18 @@
 .store { --space:clamp(54px,6.5vw,100px); padding-bottom:var(--space) }
 .store :global(.page-context) { width:100% }
-.store h1, .store h2 { font-weight:540; line-height:1.04; letter-spacing:-.057em }
+.store h1, .store h2 { font-weight:605; line-height:1.04; letter-spacing:-.057em }
 .store h1 em,.store h2 em { font:italic 400 1.12em/.98 var(--serif); color:var(--accent); letter-spacing:-.033em }
-.intro { padding:clamp(50px,5.4vw,84px) 0 clamp(35px,4vw,60px); text-align:center }
-.intro h1 { font-size:clamp(50px,6.3vw,100px) }
-.intro p:last-child,.lead { font-size:clamp(17px,1.44vw,22px); line-height:1.5; letter-spacing:-.021em; color:var(--muted); margin-top:21px; text-wrap:pretty }
-.intro p:last-child { max-width:53ch; margin-inline:auto; text-wrap:balance }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(24px,3.2vw,52px) }
-.card { position:relative }
-.cover { overflow:hidden; border-radius:clamp(18px,2vw,28px) }
-.cover img,.hero img,.screen img { width:100%; height:auto }
-.cover img { transition:transform .45s cubic-bezier(.2,.5,.2,1) }
-.card:hover img { transform:scale(1.035) }
-.category { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:baseline; margin:21px 0 9px; color:var(--muted); font-size:.92rem; letter-spacing:-.01em }
-.category span:first-child { color:var(--accent); font-weight:550 }
-.category strong { font-size:1.2rem; color:var(--ink); font-weight:600; letter-spacing:-.04em }
-.card h2 { font-size:clamp(28px,2.8vw,44px) }
-.card h2 a::after { content:''; position:absolute; inset:0; border-radius:20px }
-.card h2 a:focus-visible::after { outline:3px solid var(--accent); outline-offset:7px }
-.card h2 span { color:var(--accent); font-size:.78em; white-space:nowrap }
-.card h2 a:hover { color:var(--accent) }
-.card p,.buying p,.guide p:not(:first-child),.notes p,.reportHead p,.count { font-size:clamp(16px,1.18vw,18px); line-height:1.57; color:var(--muted); letter-spacing:-.013em; margin-top:12px }
-.buying,.hero,.explainer { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(34px,5vw,92px) }
-.buying { margin-top:var(--space); padding-top:calc(var(--space)*.72); border-top:1px solid var(--line); align-items:start }
-.buying h2,.explainer h2,.guides h2 { font-size:clamp(39px,4.1vw,65px) }
-.buying p { margin:0 0 16px }
+.hero img,.screen img { width:100%; height:auto }
+.guide p:not(:first-child),.notes p,.reportHead p,.count { font-size:clamp(16px,1.18vw,18px); line-height:1.57; color:var(--muted); letter-spacing:-.013em; margin-top:12px }
+.hero,.explainer { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(34px,5vw,92px) }
+.explainer h2,.guides h2 { font-size:clamp(39px,4.1vw,65px) }
 .hero { padding:clamp(32px,4vw,64px) 0 var(--space); grid-template-columns:1.1fr 1fr }
 .hero h1 { font-size:clamp(51px,5.6vw,90px) }
 .hero h1 em { display:block }
-.hero img { border-radius:24px }
-.lead { max-width:41ch }
+.illustration { position:relative; border-radius:20px; padding-block:5% }
+.illustration button { position:absolute; right:15px; top:15px }
+.hero img { border-radius:20px }
+.lead { max-width:41ch; margin-top:21px; color:var(--muted); font-size:clamp(17px,1.44vw,22px); line-height:1.5; letter-spacing:-.021em; text-wrap:pretty }
 .actions { display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 14px }
 .terms,.count { font-size:.9rem; color:var(--muted) }
 .report { padding:clamp(19px,3vw,46px); border:1px solid var(--line); border-radius:24px; box-shadow:0 14px 50px #1b58a40c }
@@ -67,18 +50,12 @@
   .actions :global(.btn) { padding:11px 18px; font-size:15px }
 }
 @media(max-width:860px) {
-  .hero,.explainer,.buying { grid-template-columns:minmax(0,1fr); gap:28px }
+  .hero,.explainer { grid-template-columns:minmax(0,1fr); gap:28px }
   .hero h1 em { display:inline }
   .hero img { max-width:630px }
   .lead { max-width:55ch }
 }
 @media(max-width:740px) {
-  .grid { grid-template-columns:minmax(0,1fr); gap:44px }
-  .intro { text-align:left; padding-top:38px }
-  .intro p:last-child { margin-inline:0; text-wrap:pretty }
-  .intro h1,.hero h1 { font-size:clamp(43px,10.5vw,68px) }
-  .category { margin:16px 0 8px }
-  .card h2 { font-size:clamp(26px,6.1vw,33px) }
   .hero img { border-radius:18px }
   .filters button { font-size:.86rem; padding:10px 13px }
   .report { border-radius:18px }
@@ -94,20 +71,3 @@
   .flag,.ok { padding:3px 8px }
 }
 @media(max-width:400px) { .actions :global(.btn) { width:100% } }
-
-.freeTool { display:grid; grid-template-columns:1.4fr 1fr; gap:clamp(24px,5vw,88px); align-items:center; background:var(--sky); border-radius:clamp(18px,2vw,28px); padding:clamp(24px,4vw,66px) }
-.leadAudit { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px 32px; border:1px solid var(--line); border-radius:clamp(18px,2vw,28px); padding:clamp(22px,2.5vw,40px) clamp(20px,4vw,66px); margin:18px 0 var(--space) }
-.leadAudit > div { flex:1 1 22rem }
-.leadAudit h2 { font-size:clamp(28px,2.8vw,44px) }
-.leadAudit p { color:var(--muted); margin-top:10px; max-width:63ch }
-.leadAudit :global(.btn) { padding-inline:18px }
-.freeTool h2 { font-size:clamp(32px,3.8vw,56px) }
-.freeTool p:first-child { margin-bottom:12px }
-.freeTool p:not(:first-child) { max-width:51ch; color:var(--muted); line-height:1.5; margin:14px 0 22px }
-.idExample { padding:clamp(18px,2.25vw,38px); border:1px solid var(--line); background:white; border-radius:18px; box-shadow:0 10px 32px #15386908 }
-.idExample div { display:grid; grid-template-columns:1.9fr repeat(3,1fr); gap:clamp(5px,.8vw,14px); align-items:center; font-weight:540; font-size:clamp(14px,1.3vw,21px) }
-.idExample div + div { margin-top:10px }
-.idExample span { display:grid; place-items:center; aspect-ratio:1; border-radius:20%; background:var(--panel); color:var(--accent) }
-.idExample div:nth-child(2) span:nth-child(n+2) { background:#fff1d4; color:#844500 }
-.freeTool .idExample p:last-child { margin:19px 0 0; font-size:clamp(13px,1.06vw,17px); text-align:center }
-@media(max-width:740px) { .freeTool { grid-template-columns:1fr } .idExample { max-width:390px; width:100%; justify-self:center } }

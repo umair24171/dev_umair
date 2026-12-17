@@ -65,3 +65,9 @@
   .table th:nth-child(2) { width:16% }
   .table th:nth-child(3) { width:24% }
 }
+
+@media(min-width:901px) {
+  .intro { position:relative; text-align:left; padding-right:24% }
+  .intro p:last-child { margin-left:0 }
+  .intro::after { content:""; position:absolute; right:0; width:21%; top:50%; transform:translateY(-46%); background:#ffe0cf url('/shop/form.svg') center/contain no-repeat; aspect-ratio:1.82; border-radius:16px }
+}

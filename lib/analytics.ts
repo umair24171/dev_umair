@@ -1,5 +1,5 @@
 import { products } from './products';
-import { services } from './site';
+import { services, site } from './site';
 
 const commerceEvents = ['view_item', 'begin_checkout', 'purchase'] as const;
 export type CommerceEvent = typeof commerceEvents[number];
@@ -40,7 +40,7 @@ export function analyticsService(value: string) {
 }
 export function analyticsParameters(pathname: string, input: Record<string, string> = {}) {
   const fixedPages = ['/', '/about', '/blog', '/contact', '/pricing', '/privacy', '/security', '/evidence', '/samples', '/services', '/work'];
-  const page = fixedPages.includes(pathname) || pathname === '/products' || products.some(item => pathname === '/products/' + item.slug) ? pathname
+  const page = fixedPages.includes(pathname) || tools.includes(pathname) || pathname === '/products' || products.some(item => pathname === '/products/' + item.slug) ? pathname
     : pathname.startsWith('/blog/') ? '/blog/[slug]'
     : serviceSlugs.some(s => pathname === '/services/' + s) ? pathname
     : pathname.startsWith('/work/agents/') ? '/work/agents/[slug]'
@@ -50,4 +50,43 @@ export function analyticsParameters(pathname: string, input: Record<string, stri
   const demo = demos.includes(input.demo) ? input.demo : demos.includes(pathDemo) ? pathDemo : 'none';
   const service = analyticsService(input.service || (pathname.startsWith('/services/') ? pathDemo : ''));
   return { page, demo, service };
+}
+
+const tools = ['/tools/csv-column-mapper', '/tools/form-delivery-check', '/tools/meta-lead-delivery-audit'];
+const productPaths = products.map(({ slug }) => '/products/' + slug);
+
+// Paths come from the server's sitemap. Never report an arbitrary URL, title,
+// on-page text, search term, order form value or uploaded column name.
+export function pageFields(pathname: string, publicPaths: string[], referrer: string) {
+  if (!publicPaths.includes(pathname) || pathname.startsWith('/ops') || pathname.startsWith('/api/')) return null;
+  let referringSite = '';
+  try {
+    const source = new URL(referrer);
+    if (source.protocol === 'https:' || source.protocol === 'http:') {
+      referringSite = source.origin + '/';
+      if (source.origin === site.url && publicPaths.includes(source.pathname)) referringSite = site.url + source.pathname;
+    }
+  } catch { /* No referrer. */ }
+  return {
+    page_location: site.url + pathname,
+    page_referrer: referringSite,
+    page_title: pathname === '/' ? 'BuildZn' : 'BuildZn ' + pathname,
+  };
+}
+
+// Only named transitions count. Ignore navigation chrome, unknown products,
+// arbitrary hashes and tracking parameters, and never infer a sale from a click.
+export function storeTransition(from: string, to: string, hash: string, publicPaths: string[]) {
+  if (!publicPaths.includes(from) || !publicPaths.includes(to)) return null;
+  const isSample = hash === '#sample-report' || hash === '#sample';
+  if (from.startsWith('/blog/')) {
+    if (tools.includes(to) || demos.some(slug => to === '/work/' + slug)) return 'article_to_demo';
+    if (productPaths.includes(to)) return isSample ? 'article_to_demo' : 'article_to_product';
+  }
+  if (tools.includes(from) && productPaths.includes(to)) return 'tool_to_product';
+  if (productPaths.includes(from) && from === to) {
+    if (hash === '#order') return 'product_order_click';
+    if (isSample) return 'product_sample_click';
+  }
+  return null;
 }

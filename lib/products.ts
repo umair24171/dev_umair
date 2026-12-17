@@ -58,7 +58,7 @@ export const products: Product[] = [
       ['Split the work', 'Export new candidates separately and keep a review report for the rest. You decide which records to create or update.'],
     ],
     limit: 'The comparison only knows the rows in your export. It cannot verify a mailbox, detect every alias, merge contacts or write to a CRM. Use IDs from the same system and treat new contacts as candidates for review.',
-    articles: ['check-csv-before-hubspot-import', 'crm-record-id-email-conflict'],
+    articles: ['check-csv-before-hubspot-import', 'crm-record-id-email-conflict', 'hubspot-import-blank-column-header', 'hubspot-import-multiple-email-addresses'],
     samples: [['Fictional CRM export (offline only)', 'existing-contacts.csv'], ['Incoming list (offline only)', 'incoming-contacts.csv']],
     columns: ['Contact', 'Email'],
     rows: [

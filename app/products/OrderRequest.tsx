@@ -30,6 +30,10 @@ export default function OrderRequest({ slug, name, price }: OrderProps) {
     track('product_request_start');
   }
 
+  function emailIntent() {
+    track('product_email_click');
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -72,12 +76,13 @@ export default function OrderRequest({ slug, name, price }: OrderProps) {
       <h2 id="order-heading">Request a <em>license.</em></h2>
       <p className={styles.price}><strong>{amount} USD</strong> · One-time payment</p>
       <p className={styles.details}>One license covers internal use at one business. I’ll email payment instructions, then send the ZIP by email after payment. This form won’t charge you.</p>
-      <a href={emailLink}>Order by email</a>
+      <a href={emailLink} onClick={emailIntent}>Order by email</a>
+      <p className={styles.privacy}>If your email app doesn’t open, send the product name to <span style={{ overflowWrap: 'anywhere' }}>{site.email}</span>.</p>
     </div>
     {receipt ? <div ref={confirmation} className={styles.receipt} tabIndex={-1} role="status">
       <h3>Request saved.</h3>
       <p>I’ll review your request for {name} and reply by email. No payment has been taken.</p>
-      {receipt === 'unconfirmed' && <p>The email alert to BuildZn wasn’t confirmed. You can also reach me at <a href={emailLink}>{site.email}</a>.</p>}
+      {receipt === 'unconfirmed' && <p>The email alert to BuildZn wasn’t confirmed. You can also reach me at <a href={emailLink} onClick={emailIntent}>{site.email}</a>.</p>}
     </div> : <form className={styles.form} method="post" onSubmit={submit} onFocus={onStart} aria-busy={pending}>
       <div className={styles.pair}>
         <label>Name<input name="name" autoComplete="name" required maxLength={120} pattern=".*\S.*" readOnly={pending}/></label>
@@ -89,7 +94,7 @@ export default function OrderRequest({ slug, name, price }: OrderProps) {
       <div aria-hidden="true" className={styles.trap}>
         <label>Leave this field empty<input name="_gotcha" tabIndex={-1} autoComplete="off"/></label>
       </div>
-      {error && <p className={styles.error} role="alert">{error}</p>}
+      {error && <p className={styles.error} role="alert">{error} <a href={emailLink} onClick={emailIntent}>{site.email}</a></p>}
       <button className="btn" type="submit" disabled={pending}>{pending ? 'Sending request…' : 'Send order request'}</button>
       <p className={styles.privacy}>Leave out payment details and private records. <Link href="/privacy">Privacy policy</Link></p>
     </form>}

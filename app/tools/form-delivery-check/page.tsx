@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function FormDeliveryCheckPage() {
   return <main id="main-content" className={'wrap ' + styles.page}>
-    <PageContext path={path} name="Form Delivery Check" parent={{ name: 'Products', path: '/products' }} />
+    <PageContext path={path} name="Form Delivery Check" parent={{ name: 'Free tools', path: '/tools' }} />
     <header className={styles.intro}>
       <p className="kicker">Free tool · No sign-up</p>
       <h1>Form Delivery <em>Check</em></h1>

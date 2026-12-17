@@ -4,8 +4,9 @@ const routes = ['/', '/about', '/work', '/work/inquiry-assistant', '/work/suppor
 const expandedServices = ['ai-product-development', 'ai-mvp-development', 'ai-product-rescue', 'maintenance-support'].map(slug => '/services/' + slug);
 routes.push(...expandedServices);
 const storefront = [
+  '/blog/hubspot-import-multiple-email-addresses', '/blog/hubspot-import-blank-column-header',
   '/blog/meta-leads-not-showing-in-crm', '/blog/meta-leads-not-showing-in-google-sheets',
-  '/tools/form-delivery-check', '/tools/meta-lead-delivery-audit', '/blog/n8n-success-missing-lead', '/blog/hubspot-import-missing-company-associations',
+  '/tools', '/tools/csv-column-mapper', '/tools/form-delivery-check', '/tools/meta-lead-delivery-audit', '/blog/n8n-success-missing-lead', '/blog/hubspot-import-missing-company-associations',
   '/products', '/product-terms', '/refunds', '/products/crm-import-preflight', '/products/invoice-batch-checker',
   '/blog/check-csv-before-hubspot-import', '/blog/crm-record-id-email-conflict',
   '/blog/find-duplicate-invoices-in-excel', '/blog/invoice-total-does-not-match-csv',

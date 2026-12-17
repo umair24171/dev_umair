@@ -31,6 +31,9 @@ export default function SampleReport({ rows, columns, samples }: Pick<Product, '
         </tr>)}</tbody>
       </table>
     </div>
-    <p role="status" className={styles.count}>Showing {visible.length} of {rows.length} rows</p>
+    <div className={styles.reportHead}>
+      <p role="status" className={styles.count}>Showing {visible.length} of {rows.length} rows</p>
+      <a className="text-link" href="#order">See license options ↓</a>
+    </div>
   </section>;
 }

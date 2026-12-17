@@ -7,11 +7,11 @@ import { site } from '@/lib/site';
 import { articleSearchText } from '@/lib/markdown';
 import type { Metadata } from 'next';
 export const metadata: Metadata = {
-  "title": "Insights: Business automation",
-  "description": "Practical fixes and implementation notes for webhooks, AI agents, document workflows and content systems. Sources, verification steps and clear boundaries.",
+  "title": "Practical guides to CRM imports, invoices and automation",
+  "description": "Fix CSV import problems, check duplicate invoices and trace missing leads with worked examples and free browser tools.",
   "openGraph": {
-    "title": "Insights: Business automation | BuildZn",
-    "description": "Practical fixes and implementation notes for webhooks, AI agents, document workflows and content systems. Sources, verification steps and clear boundaries.",
+    "title": "Practical guides to CRM imports, invoices and automation | BuildZn",
+    "description": "Fix CSV import problems, check duplicate invoices and trace missing leads with worked examples and free browser tools.",
     "type": "website",
     "images": [
       {
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   },
   "twitter": {
     "card": "summary_large_image",
-    "title": "Insights: Business automation | BuildZn",
-    "description": "Practical fixes and implementation notes for webhooks, AI agents, document workflows and content systems. Sources, verification steps and clear boundaries.",
+    "title": "Practical guides to CRM imports, invoices and automation | BuildZn",
+    "description": "Fix CSV import problems, check duplicate invoices and trace missing leads with worked examples and free browser tools.",
     "images": [
       "/opengraph-image"
     ]
@@ -37,19 +37,19 @@ export default async function Blog({ searchParams }: { searchParams: Promise<{ q
   const posts = getPublishedPosts().map(({ content, ...post }) => ({
     ...post, bodyText: articleSearchText(content),
   }));
-  const feature = posts.find(post => post.slug === 'ai-workflow-scope-human-review') || posts[0];
+  const feature = posts.find(post => post.slug === 'hubspot-import-multiple-email-addresses') || posts[0];
 
   return <main id="main-content" className="wrap jn-index">
-    <header className="jn-intro"><p className="kicker">BuildZn Insights</p>
-      <h1>Field <em>notes.</em></h1><p>Practical notes on the tools, trade-offs and decisions behind business automation.</p>
+    <header className="jn-intro">
+      <h1>Practical guides</h1><p>Step-by-step help for CRM imports, invoice checks and lead delivery.</p>
     </header>
     {feature && <article className="jn-feature">
       <div className="jn-feature-copy"><ArticleMeta post={feature}/>
         <h2><Link href={`/blog/${feature.slug}`}>{feature.title}</Link></h2>
-        <p>{feature.excerpt}</p><span className="jn-read" aria-hidden="true">Read the field note</span>
+        <p>{feature.excerpt}</p><span className="jn-read" aria-hidden="true">Read the guide</span>
       </div>
-      <div className="jn-feature-art"><Image src="/home-studio/workflow-planning.webp" width={900} height={600}
-        sizes="(max-width: 760px) 88vw, 42vw" alt="A hand drawing a workflow from field checks to a draft reply and human review on a glass board"/></div>
+      <div className="jn-feature-art art-mapper"><Image src="/shop/mapper.svg" width={400} height={216} unoptimized
+        sizes="(max-width: 760px) 88vw, 42vw" alt=""/></div>
     </article>}
     <ArticleIndex key={JSON.stringify([params.q, params.topic, params.page])} posts={posts} blogUrl={site.url + '/blog'}/>
   </main>;

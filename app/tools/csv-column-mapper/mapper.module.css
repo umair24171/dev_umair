@@ -1,0 +1,83 @@
+.page {
+  --blue: #204fea;
+  --edge: #dce0e7;
+  --dim: #575e68;
+  --gutter: clamp(18px, 2.6vw, 34px);
+  color: #181b22;
+  max-width: 1120px;
+  margin: auto;
+}
+.page :global(.page-context) { width: 100% }
+.intro { position:relative; padding: clamp(26px, 4vw, 52px) 0 30px }
+.intro h1 { font-size: clamp(36px, 5vw, 68px); font-weight: 635; letter-spacing: -.055em }
+.intro p { max-width: 62ch; margin-top: 14px; color: var(--dim); font-size: clamp(17px, 1.45vw, 20px); letter-spacing: -.016em }
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #181b2205;
+}
+.panel p, .next p { font-size: .95rem; color: var(--dim); margin: 10px 0 0; line-height: 1.5 }
+.page h2 { font-size: clamp(21px, 1.8vw, 25px); font-weight: 610; letter-spacing: -.04em; line-height: 1.2 }
+.input, .results { padding: var(--gutter) }
+.results { border-left: 1px solid var(--edge) }
+.bar, .actions, .local, .primary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px }
+.bar { justify-content: space-between }
+.local, .summary, .actions span { font-size: .825rem; color: var(--dim) }
+.local { gap: 5px }
+.summary { color: #784202; font-weight: 560 }
+.panel textarea, .panel select { border: 1px solid #949aa5; background: white; border-radius: 8px; font-size: 16px; width: 100%; min-width: 0 }
+.panel textarea { display: block; padding: 14px; resize: vertical; min-height: 100px; line-height: 1.6; margin-top: 18px }
+.actions { margin-top: 16px }
+.panel button { border-radius: 9px; font-size: 15px; font-weight: 560; line-height: 1.35; min-height: 44px; padding: 11px 17px; letter-spacing: -.02em }
+.panel button:hover:enabled { background: #f0f3fa }
+.panel .primary { background: var(--blue); color: #fff }
+.primary span { font-size: 18px; line-height: 1; color: inherit }
+.panel .primary:hover:enabled { background: #1239c2 }
+.primary:disabled { background: #e9ebef; color: #575e68 }
+.examples { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--edge) }
+.examples h3 { font-size: 1rem; font-weight: 600; letter-spacing: -.018em }
+.examples .actions { gap: 8px; margin-top: 12px }
+.examples button { border: 1px solid #b9bec7; font-size: 14px; padding: 9px 13px }
+.examples button[aria-pressed=true] { color: var(--blue); border-color: currentColor; background: #f0f4ff }
+.columns { padding: 0; margin: 14px 0; list-style: none; border-bottom: 1px solid var(--edge) }
+.columns li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 5px 12px;
+  border-top: 1px solid var(--edge);
+  padding: 12px 0;
+}
+.columns label { display: flex; align-items: baseline; font-weight: 555; font-size: 15px; letter-spacing: -.012em; overflow-wrap: anywhere }
+.columns label span { display: inline-block; width: 28px; flex-shrink: 0; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums }
+.columns select { min-height: 42px; padding: 6px 8px }
+.columns p { grid-column: 1 / -1; margin: 0; font-size: .875rem }
+.panel .flag { color: #784202 }
+.panel .error { color: #9f2828 }
+.verify { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; cursor: pointer }
+.verify input { width: 19px; height: 19px; accent-color: var(--blue); flex-shrink: 0; margin: 2px 0 }
+.next { margin: clamp(38px, 5vw, 72px) 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px) }
+.next a { display: inline-block; margin-top: 16px; color: var(--blue); font-size: .95rem; font-weight: 550; text-underline-offset: 4px }
+.next a:hover { text-decoration: underline }
+@media (max-width: 900px) {
+  .panel { grid-template-columns: minmax(0, 1fr) }
+  .results { border: 0; border-top: 1px solid var(--edge) }
+  .panel textarea { height: 104px }
+  .columns li { grid-template-columns: minmax(0, 1fr) minmax(0, 245px) }
+}
+@media (max-width: 650px) {
+  .next, .columns li { grid-template-columns: minmax(0, 1fr) }
+  .columns li { gap: 8px }
+  .columns label span { width: 23px }
+  .panel button { padding-inline: 12px }
+  .examples { margin-top: 20px; padding-top: 20px }
+}
+
+@media(min-width:901px) {
+  .intro { padding-right:24% }
+  .intro::after { content:""; position:absolute; right:0; width:21%; top:50%; transform:translateY(-46%); background:#cff4df url('/shop/mapper.svg') center/contain no-repeat; aspect-ratio:1.82; border-radius:16px }
+}
+.examplesTitle { margin-top:28px }

@@ -34,7 +34,8 @@ test('quarantined articles and redirected duplicates are not public', () => {
   assert.deepEqual(slugs.sort(), [
     'agent-kill-boundary', 'ai-blog-writer-duplicate-topics', 'ai-workflow-scope-human-review',
     'automation-operating-costs', 'automation-validation-before-export', 'check-csv-before-hubspot-import',
-    'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'hubspot-import-missing-company-associations',
+    'crm-record-id-email-conflict', 'find-duplicate-invoices-in-excel', 'hubspot-import-blank-column-header',
+    'hubspot-import-missing-company-associations', 'hubspot-import-multiple-email-addresses',
     'invoice-total-does-not-match-csv', 'meta-leads-not-showing-in-crm', 'meta-leads-not-showing-in-google-sheets',
     'n8n-success-missing-lead',
     'n8n-webhook-not-working',
@@ -91,4 +92,16 @@ test('wide article examples remain keyboard scrollable without losing table sema
   assert.match(html, /<pre tabindex="0" role="region" aria-label="Code example">/);
   assert.match(html, /<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table>/);
   assert.match(html, /<th>Cost<\/th>/);
+});
+
+test('reviewed mapping guides use the exact sample headings and lead to a valid CRM sample', () => {
+  for (const slug of ['hubspot-import-blank-column-header', 'hubspot-import-multiple-email-addresses']) {
+    const post = getPostBySlug(slug);
+    const html = renderMarkdown(post.content);
+    assert.equal(post.reviewed, true);
+    assert.ok(html.includes('href="/tools/csv-column-mapper"'));
+    assert.ok(html.includes('href="/products/crm-import-preflight#sample"'));
+    assert.ok(html.includes('https://knowledge.hubspot.com/'));
+    assert.ok(html.includes('Changed export') || html.includes('Two emails'));
+  }
 });

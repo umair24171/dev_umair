@@ -107,19 +107,19 @@ test('homepage demos are keyboard accessible, responsive and local with reduced 
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  const hero = page.locator('.sky');
-  await expect(hero.getByRole('heading', { level: 1 })).toContainText('AI products that');
-  await expect(hero.locator('.sky-scene')).toHaveCSS('animation-name', 'none');
+  const hero = page.locator('.shop-hero');
+  await expect(hero.getByRole('heading', { level: 1 })).toContainText('Small tools for');
+  await expect(hero.locator('img')).toHaveCSS('animation-name', 'none');
   for (const width of [320, 360, 375, 390, 414, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await expect.poll(() => hero.locator('img').evaluate((img: HTMLImageElement) =>
-      img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith(innerWidth <= 580 ? 'flight-portrait.webp' : 'flight.webp')
+      img.complete && img.naturalWidth > 0 && img.currentSrc.endsWith('pilot.svg')
     )).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), width + 'px: horizontal overflow').toBe(true);
   }
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 850 });
-    const trigger = hero.getByRole('button', { name: 'Try a demo' });
+    const trigger = page.getByRole('button', { name: 'Try a demo' });
     await trigger.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Try a workflow' });
@@ -134,7 +134,7 @@ test('homepage demos are keyboard accessible, responsive and local with reduced 
     await expect(trigger).toBeFocused();
   }
   expect(backgroundRequests).toEqual([]);
-  await hero.getByRole('link', { name: 'Explore services' }).focus();
+  await page.getByRole('link', { name: 'Explore services' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp('/services$'));
 });
